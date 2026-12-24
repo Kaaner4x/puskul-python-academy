@@ -6,18 +6,19 @@
             const input = wrap ? wrap.querySelector('input') : null;
             if (!wrap || !input) return;
 
-            const sync = () => {
+            const sync = (shouldFocus) => {
                 const isOther = selectEl.value === '__other__';
                 wrap.classList.toggle('d-none', !isOther);
                 input.required = isOther;
-                if (isOther) {
+                if (isOther && shouldFocus) {
                     input.focus();
-                } else {
+                } else if (!isOther) {
                     input.value = '';
                 }
             };
 
-            selectEl.addEventListener('change', sync);
+            sync(false);
+            selectEl.addEventListener('change', () => sync(true));
         });
     });
 })();

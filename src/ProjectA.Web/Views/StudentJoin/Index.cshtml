@@ -69,7 +69,7 @@
             <input type="hidden" name="experimentVersion" value="@experimentVersion" />
             <div class="mb-3">
                 <label for="studentNameInput" class="form-label fw-bold small mb-2">Ad Soyad <span class="text-muted fw-normal">(İsteğe bağlı)</span></label>
-                <input id="studentNameInput" name="fullName" type="text" value="@(ViewData["FullName"] ?? "")" maxlength="40"
+                <input id="studentNameInput" name="fullName" type="text" value="@(ViewData["FullName"] ?? "")" minlength="2" maxlength="40"
                        class="form-control form-control-lg" placeholder="Örn. Zeynep Kaya (boş bırakabilirsin)" autocomplete="name" />
             </div>
 
@@ -85,7 +85,7 @@
                     <option value="__other__" selected="@showCustomGrade">Farklı bir sınıf (Kendim yazacağım)</option>
                 </select>
                 <div id="customGradeWrap" class="mt-2 @(showCustomGrade ? "" : "d-none")">
-                    <input id="customGradeInput" name="customGrade" type="text" value="@customGrade" maxlength="30"
+                    <input id="customGradeInput" name="customGrade" type="text" value="@customGrade" minlength="2" maxlength="40"
                            class="form-control" placeholder="Örn. 4. Sınıf veya 9. Sınıf" @(showCustomGrade ? "required" : "") />
                 </div>
             </div>
@@ -101,7 +101,7 @@
                     <option value="__other__" selected="@showCustomField">Farklı bir alan (Kendim yazacağım)</option>
                 </select>
                 <div id="customFieldWrap" class="mt-2 @(showCustomField ? "" : "d-none")">
-                    <input id="customFieldInput" name="customFieldArea" type="text" value="@customField" maxlength="40"
+                    <input id="customFieldInput" name="customFieldArea" type="text" value="@customField" minlength="2" maxlength="40"
                            class="form-control" placeholder="Alanını yaz..." @(showCustomField ? "required" : "") />
                 </div>
             </div>

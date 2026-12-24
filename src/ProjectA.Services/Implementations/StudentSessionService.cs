@@ -98,22 +98,34 @@ public sealed partial class StudentSessionService : IStudentSessionService
             }
             else
             {
-                student = _students.Create(new Student
+                try
                 {
-                    ClassroomId = classroom.Id,
-                    FullName = fullName,
-                    GradeSection = normalizedGrade,
-                    FieldArea = normalizedField,
-                    ExperimentVersion = normalizedVersion,
-                    PinHash = string.Empty,
-                    CreatedAtUtc = now,
-                    LastActiveAtUtc = now
-                });
+                    student = _students.Create(new Student
+                    {
+                        ClassroomId = classroom.Id,
+                        FullName = fullName,
+                        GradeSection = normalizedGrade,
+                        FieldArea = normalizedField,
+                        ExperimentVersion = normalizedVersion,
+                        PinHash = string.Empty,
+                        CreatedAtUtc = now,
+                        LastActiveAtUtc = now
+                    });
+                }
+                catch (Exception)
+                {
+                    // Concurrent double-submit race: resume the row inserted by the parallel request.
+                    var raced = _students.FindInClassroom(classroom.Id, fullName, normalizedGrade);
+                    if (raced == null) throw;
+                    _students.TouchLastActive(raced.Id, now);
+                    student = raced;
+                    isReturning = true;
+                }
             }
         }
         else
         {
-            string anonName = $"Katılımcı-{RandomNumberGenerator.GetInt32(1000, 9999)}";
+            string anonName = GenerateUniqueAnonymousName(classroom.Id, normalizedGrade);
             student = _students.Create(new Student
             {
                 ClassroomId = classroom.Id,
@@ -356,6 +368,17 @@ public sealed partial class StudentSessionService : IStudentSessionService
         TargetDueDateUtc = classroom.TargetDueDateUtc,
         ShowLeaderboard = classroom.ShowLeaderboard
     };
+
+    private string GenerateUniqueAnonymousName(int classroomId, string normalizedGrade)
+    {
+        for (int attempt = 0; attempt < 8; attempt++)
+        {
+            string candidate = $"Katılımcı-{RandomNumberGenerator.GetInt32(1000, 9999)}";
+            if (_students.FindInClassroom(classroomId, candidate, normalizedGrade) == null)
+                return candidate;
+        }
+        return $"Katılımcı-{RandomNumberGenerator.GetInt32(100000, 999999)}";
+    }
 
     private static string CollapseSpaces(string value) =>
         MultiSpaceRegex().Replace((value ?? string.Empty).Trim(), " ");

@@ -120,6 +120,10 @@ public sealed partial class TeacherAuthService : ITeacherAuthService
             return ServiceResult<Teacher>.Fail("E-posta adresiniz henüz doğrulanmamış. Lütfen 6 haneli doğrulama kodunu girin.");
         }
 
+        var now = DateTime.UtcNow;
+        _teachers.TouchLastLogin(teacher.Id, now);
+        teacher.LastLoginAtUtc = now;
+
         return ServiceResult<Teacher>.Ok(teacher);
     }
 

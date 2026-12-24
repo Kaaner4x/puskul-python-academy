@@ -228,9 +228,11 @@ public sealed class AdminHttpIntegrationTests
             ["password"] = "TeacherPass99!"
         });
         using var loginResp = await client.PostAsync("/Admin/Giris", loginContent);
-        Assert.Equal(HttpStatusCode.Redirect, loginResp.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, loginResp.StatusCode);
+        string loginHtml = System.Net.WebUtility.HtmlDecode(await loginResp.Content.ReadAsStringAsync());
+        Assert.Contains("Kullanıcı adı veya şifre hatalı.", loginHtml);
 
-        // Authenticated as Role="Teacher", NOT "Admin" -> AccessDenied redirects to /Admin/Giris
+        // Non-Admin rejected at login -> /Admin/Panel redirects to /Admin/Giris
         using var panelResp = await client.GetAsync("/Admin/Panel");
         Assert.Equal(HttpStatusCode.Redirect, panelResp.StatusCode);
         Assert.Contains("/Admin/Giris", panelResp.Headers.Location?.OriginalString ?? string.Empty, StringComparison.OrdinalIgnoreCase);

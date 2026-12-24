@@ -49,13 +49,22 @@ public sealed class AdminController : Controller
         }
 
         string raw = (username ?? string.Empty).Trim().ToLowerInvariant();
+        string rawPassword = password ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(raw) || raw.Length > 120 || rawPassword.Length < 6 || rawPassword.Length > 128)
+        {
+            ViewData["Error"] = "Kullanıcı adı veya şifre hatalı.";
+            ViewData["Username"] = username;
+            return View();
+        }
+
         string lookupEmail = raw.Contains('@') ? raw : $"{raw}@puskul.local";
 
-        var auth = _authService.Authenticate(lookupEmail, password, out _);
-        if (!auth.Success || auth.Data == null)
+        var auth = _authService.Authenticate(lookupEmail, rawPassword, out _);
+        if (!auth.Success || auth.Data == null || !string.Equals(auth.Data.Role, "Admin", StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning("Failed admin login attempt for {Username}", raw);
-            ViewData["Error"] = auth.ErrorMessage ?? "Kullanıcı adı veya şifre hatalı.";
+            bool isLockout = auth.ErrorMessage?.Contains("dakika", StringComparison.OrdinalIgnoreCase) == true;
+            ViewData["Error"] = isLockout ? auth.ErrorMessage : "Kullanıcı adı veya şifre hatalı.";
             ViewData["Username"] = username;
             return View();
         }

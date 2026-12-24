@@ -30,12 +30,12 @@
                 </div>
                 <div class="mb-3">
                     <label for="adminUsernameInput" class="form-label fw-bold small mb-2">Kullanıcı Adı</label>
-                    <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required autocomplete="username"
+                    <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required maxlength="120" autocomplete="username"
                            class="form-control form-control-lg" placeholder="admin" />
                 </div>
                 <div class="mb-4">
                     <label for="adminPasswordInput" class="form-label fw-bold small mb-2">Şifre</label>
-                    <input id="adminPasswordInput" name="password" type="password" required minlength="6" autocomplete="current-password"
+                    <input id="adminPasswordInput" name="password" type="password" required minlength="6" maxlength="128" autocomplete="current-password"
                            class="form-control form-control-lg" placeholder="••••••" />
                 </div>
                 <button type="submit" class="btn-fun btn-primary-fun w-100 py-3 fs-5">Giriş Yap</button>

@@ -188,7 +188,7 @@ public sealed class PostgresConnectionFactory : IPostgresConnectionFactory, IDis
                     ClassroomId INTEGER NOT NULL REFERENCES Classrooms(Id) ON DELETE CASCADE,
                     FullName TEXT NOT NULL,
                     GradeSection TEXT NOT NULL,
-                    FieldArea TEXT NOT NULL DEFAULT 'Diğer',
+                    FieldArea TEXT NOT NULL DEFAULT 'Genel Yetenek',
                     ExperimentVersion TEXT NOT NULL DEFAULT 'V1',
                     PinHash TEXT NOT NULL DEFAULT '',
                     CreatedAtUtc TEXT NOT NULL,
