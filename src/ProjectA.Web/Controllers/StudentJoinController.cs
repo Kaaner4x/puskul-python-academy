@@ -22,20 +22,50 @@ public sealed class StudentJoinController : Controller
         _cookieAccessor = cookieAccessor;
     }
 
+    public const string VersionCookieName = "puskul_exp_ver";
+
+    [HttpGet("/v1")]
+    public IActionResult JoinV1() => RenderJoinWithVersion("V1");
+
+    [HttpGet("/v2")]
+    public IActionResult JoinV2() => RenderJoinWithVersion("V2");
+
     [HttpGet("/Katil")]
     [HttpGet("/teste-katil")]
-    public IActionResult Index()
+    public IActionResult Index(string? v = null)
     {
+        string version = !string.IsNullOrWhiteSpace(v)
+            ? NormalizeVersion(v)
+            : NormalizeVersion(Request.Cookies[VersionCookieName]);
+        return RenderJoinWithVersion(version);
+    }
+
+    private IActionResult RenderJoinWithVersion(string version)
+    {
+        WriteVersionCookie(version);
         var activeId = _cookieAccessor.ReadSignedStudentId(Request);
         ViewData["ActiveStudent"] = activeId.HasValue ? _studentService.GetStudentState(activeId.Value) : null;
-        return View();
+        ViewData["ExperimentVersion"] = version;
+        ViewData["TotalTaskCount"] = _curriculumService.GetTotalTaskCount();
+        return View("Index");
     }
 
     [EnableRateLimiting("join")]
     [HttpPost("/Katil")]
-    public IActionResult Index(string? fullName, string gradeSection, string fieldArea, string? customGrade = null, string? customFieldArea = null)
+    public IActionResult Index(
+        string? fullName,
+        string gradeSection,
+        string fieldArea,
+        string? customGrade = null,
+        string? customFieldArea = null,
+        string? experimentVersion = null)
     {
-        var result = _studentService.StartResearchSession(fullName, gradeSection, fieldArea, customGrade, customFieldArea);
+        string version = !string.IsNullOrWhiteSpace(experimentVersion)
+            ? NormalizeVersion(experimentVersion)
+            : NormalizeVersion(Request.Cookies[VersionCookieName]);
+        WriteVersionCookie(version);
+
+        var result = _studentService.StartResearchSession(fullName, gradeSection, fieldArea, customGrade, customFieldArea, version);
         if (!result.Success || result.Data == null)
         {
             ViewData["Error"] = result.ErrorMessage;
@@ -44,11 +74,34 @@ public sealed class StudentJoinController : Controller
             ViewData["FieldArea"] = fieldArea;
             ViewData["CustomGrade"] = customGrade;
             ViewData["CustomFieldArea"] = customFieldArea;
+            ViewData["ExperimentVersion"] = version;
+            ViewData["TotalTaskCount"] = _curriculumService.GetTotalTaskCount();
             return View();
         }
 
         _cookieAccessor.WriteSignedStudentId(HttpContext, result.Data.StudentId);
+        WriteVersionCookie(result.Data.ExperimentVersion);
         return Redirect("/Akademi");
+    }
+
+    private static string NormalizeVersion(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return "V1";
+        string cleaned = raw.Trim().ToUpperInvariant();
+        return cleaned is "V2" or "2" ? "V2" : "V1";
+    }
+
+    private void WriteVersionCookie(string version)
+    {
+        Response.Cookies.Append(VersionCookieName, version, new CookieOptions
+        {
+            HttpOnly = true,
+            IsEssential = true,
+            SameSite = SameSiteMode.Lax,
+            Secure = Request.IsHttps,
+            Path = "/",
+            Expires = DateTimeOffset.UtcNow.AddDays(30)
+        });
     }
 
     [HttpPost("/Katil/Cikis")]
@@ -78,6 +131,7 @@ public sealed class StudentJoinController : Controller
             fullName = state.FullName,
             gradeSection = state.GradeSection,
             fieldArea = state.FieldArea,
+            experimentVersion = state.ExperimentVersion,
             classroomName = state.ClassroomName,
             joinCode = state.JoinCode,
             maxUnlockedChapter = state.MaxUnlockedChapter,

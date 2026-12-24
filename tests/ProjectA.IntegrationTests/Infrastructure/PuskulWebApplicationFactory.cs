@@ -44,6 +44,7 @@ public sealed class PuskulWebApplicationFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(_environmentName);
         builder.UseSetting("DATABASE_URL", effectivePostgresUrl);
         builder.UseSetting("ConnectionStrings:Postgres", string.Empty);
+        builder.UseSetting("PUSKUL_ALLOW_SQLITE", string.IsNullOrWhiteSpace(effectivePostgresUrl) ? "true" : "false");
         builder.UseSetting("PUSKUL_DB_PATH", DatabasePath);
         builder.UseSetting("PUSKUL_KEYS_PATH", keysDir);
         builder.UseSetting("ADMIN_USERNAME", _adminUsername);
@@ -55,6 +56,7 @@ public sealed class PuskulWebApplicationFactory : WebApplicationFactory<Program>
             {
                 ["DATABASE_URL"] = effectivePostgresUrl,
                 ["ConnectionStrings:Postgres"] = string.Empty,
+                ["PUSKUL_ALLOW_SQLITE"] = string.IsNullOrWhiteSpace(effectivePostgresUrl) ? "true" : "false",
                 ["PUSKUL_DB_PATH"] = DatabasePath,
                 ["PUSKUL_KEYS_PATH"] = keysDir,
                 ["ADMIN_USERNAME"] = _adminUsername,

@@ -17,6 +17,7 @@ public sealed class StudentJoinResultDto
     public string FullName { get; init; } = string.Empty;
     public string GradeSection { get; init; } = string.Empty;
     public string FieldArea { get; init; } = string.Empty;
+    public string ExperimentVersion { get; init; } = "V1";
     public int MaxUnlockedChapter { get; init; } = 3;
     public IReadOnlyList<int> CompletedTaskIds { get; init; } = Array.Empty<int>();
     public bool IsReturningStudent { get; init; }
@@ -40,7 +41,7 @@ public sealed class StudentSummaryDto
     public string FullName { get; init; } = string.Empty;
     public string GradeSection { get; init; } = string.Empty;
     public int CompletedCount { get; init; }
-    public int TotalTasks { get; init; } = 10;
+    public int TotalTasks { get; init; } = 6;
     public int ProgressPercent => TotalTasks > 0 ? (int)Math.Round(CompletedCount * 100.0 / TotalTasks) : 0;
     public int Chapter1Completed { get; init; }
     public int Chapter2Completed { get; init; }
@@ -99,6 +100,6 @@ public sealed class CertificateDto
     public string TeacherName { get; init; } = string.Empty;
     public string AchievementTitle { get; init; } = string.Empty;
     public int CompletedCount { get; init; }
-    public int TotalTasks { get; init; } = 10;
+    public int TotalTasks { get; init; } = 6;
     public DateTime IssuedAtUtc { get; init; } = DateTime.UtcNow;
 }

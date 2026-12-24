@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Püskül",
   "short_name": "Püskül",
-  "description": "7-14 yaş için sürükle-bırak Python (if, for, if+for) kodlama platformu.",
+  "description": "5-8. sınıf öğrencileri için görsel Python 3 karar yapıları (if, if/else, if/elif/else, iç içe if) eğitim ve tahmin platformu.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -49,7 +49,7 @@
     {
       "name": "Python Akademi",
       "short_name": "Akademi",
-      "description": "10 görevlik Python kodlama haritasına devam et",
+      "description": "6 görevlik if karar yapıları haritasına devam et",
       "url": "/Akademi",
       "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }

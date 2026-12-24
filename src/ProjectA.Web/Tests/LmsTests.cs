@@ -161,12 +161,12 @@ public static class LmsTests
             int aliId = join1.Data!.StudentId;
             int zeynepId = join2.Data!.StudentId;
 
-            // 4. Telemetry Recording (10-task flow)
+            // 4. Telemetry Recording (6-task flow)
             assert(studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 1, EventType = "syntax_error", ElapsedSeconds = 12 }), "LMS: Records syntax_error telemetry");
             assert(studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 1, EventType = "hint", ElapsedSeconds = 5 }), "LMS: Records hint telemetry");
             assert(studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 1, EventType = "complete", ElapsedSeconds = 20 }), "LMS: Records complete telemetry");
-            assert(studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 10, EventType = "complete", ElapsedSeconds = 30 }), "LMS: Records Task 10 complete telemetry");
-            assert(!studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 11, EventType = "complete", ElapsedSeconds = 5 }), "LMS: Rejects out-of-range TaskId > 10");
+            assert(studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 6, EventType = "complete", ElapsedSeconds = 30 }), "LMS: Records Task 6 complete telemetry");
+            assert(!studentService.RecordTelemetry(aliId, new TelemetryEventDto { TaskId = 7, EventType = "complete", ElapsedSeconds = 5 }), "LMS: Rejects out-of-range TaskId > 6");
 
             // Zeynep struggles on Task 2 (triggers struggling task + needs attention: >= 8 errors)
             for (int i = 0; i < 8; i++)
@@ -175,7 +175,7 @@ public static class LmsTests
             }
 
             var aliState = studentService.GetStudentState(aliId);
-            assert(aliState != null && aliState.CompletedTaskIds.Contains(1) && aliState.CompletedTaskIds.Contains(10), "LMS: Student state returns synced completed task IDs");
+            assert(aliState != null && aliState.CompletedTaskIds.Contains(1) && aliState.CompletedTaskIds.Contains(6), "LMS: Student state returns synced completed task IDs");
 
             // 5. Analytics, Smart Alerts & Certificate
             var report = analyticsService.BuildClassroomReport(classroom.Id, teacher1Id);
@@ -185,13 +185,13 @@ public static class LmsTests
 
             var aliRow = report.Students.FirstOrDefault(s => s.StudentId == aliId);
             var zeynepRow = report.Students.FirstOrDefault(s => s.StudentId == zeynepId);
-            assert(aliRow != null && aliRow.CompletedCount == 2 && aliRow.TotalTasks == 10 && aliRow.Chapter1Completed == 2, "LMS: Ali's 10-task progress breakdown is accurate");
+            assert(aliRow != null && aliRow.CompletedCount == 2 && aliRow.TotalTasks == 6 && aliRow.Chapter1Completed == 2, "LMS: Ali's 6-task progress breakdown is accurate");
             assert(aliRow != null && aliRow.TotalSyntaxErrors == 1 && aliRow.TotalHints == 1 && aliRow.TotalTimeSeconds == 67, "LMS: Ali's error/hint/time stats are accurate");
             assert(zeynepRow != null && zeynepRow.NeedsAttention, "LMS: Zeynep flagged as NeedsAttention after repeated errors");
             assert(report.TopStrugglingTasks.Any(t => t.TaskId == 2), "LMS: Task 2 appears in TopStrugglingTasks");
 
             var cert = analyticsService.BuildStudentCertificate(aliId, teacher1Id);
-            assert(cert != null && cert.StudentName == "ali_kodcu" && cert.CompletedCount == 2 && cert.TotalTasks == 10, "LMS: Certificate builds for owned student");
+            assert(cert != null && cert.StudentName == "ali_kodcu" && cert.CompletedCount == 2 && cert.TotalTasks == 6, "LMS: Certificate builds for owned student");
             assert(analyticsService.BuildStudentCertificate(aliId, teacher2Id) == null, "LMS: Certificate denied for non-owner teacher");
 
             // 6. CSV (UTF-8 BOM + Formula Injection Protection) & JSON Exports
@@ -242,7 +242,7 @@ public static class LmsTests
             assert(updatedReport.Students.First(s => s.StudentId == zeynepId).TaskStatusMap[2] == "struggling", "LMS: Heatmap marks 3+ error task as struggling");
 
             var studentDetail = analyticsService.BuildStudentDetail(aliId, teacher1Id);
-            assert(studentDetail != null && studentDetail.Tasks.Count == 10 && studentDetail.Tasks[0].IsCompleted, "LMS: StudentDetail returns all 10 tasks with progress");
+            assert(studentDetail != null && studentDetail.Tasks.Count == 6 && studentDetail.Tasks[0].IsCompleted, "LMS: StudentDetail returns all 6 tasks with progress");
 
             var bulkCerts = analyticsService.BuildBulkCertificates(classroom.Id, teacher1Id);
             assert(bulkCerts != null && bulkCerts.Count == 2, "LMS: BulkCertificates returns certificates for all students");
@@ -281,8 +281,8 @@ public static class LmsTests
             var namedJoin = studentService.StartResearchSession("Ece Kaya", "6. Sınıf", "Genel Yetenek + Müzik");
             assert(namedJoin.Success && namedJoin.Data != null && namedJoin.Data.FullName == "Ece Kaya" && namedJoin.Data.FieldArea == "Genel Yetenek + Müzik", "Research: Named student joins with BİLSEM area");
 
-            var customJoin = studentService.StartResearchSession("Mert Demir", "__other__", "__other__", "  9.sınıf ", "  Robotik  ");
-            assert(customJoin.Success && customJoin.Data != null && customJoin.Data.GradeSection == "9. Sınıf" && customJoin.Data.FieldArea == "Robotik", "Research: Student can enter custom grade and custom field cleanly (normalized)");
+            var customJoin = studentService.StartResearchSession("Mert Demir", "__other__", "__other__", "  9.sınıf ", "  Robotik  ", "V2");
+            assert(customJoin.Success && customJoin.Data != null && customJoin.Data.GradeSection == "9. Sınıf" && customJoin.Data.FieldArea == "Robotik" && customJoin.Data.ExperimentVersion == "V2", "Research: Student can enter custom grade, custom field, and V2 version cleanly");
 
             var turkishUpperJoin = studentService.StartResearchSession("İrem Yılmaz", "__other__", "__other__", "  9.SINIF ", "  MÜZİK  ");
             assert(turkishUpperJoin.Success && turkishUpperJoin.Data != null && turkishUpperJoin.Data.GradeSection == "9. Sınıf" && turkishUpperJoin.Data.FieldArea == "Müzik", "Research P2: Turkish uppercase custom grade/field (9.SINIF / MÜZİK) normalizes to canonical labels");
@@ -293,21 +293,22 @@ public static class LmsTests
             studentService.RecordTelemetry(customJoin.Data!.StudentId, new TelemetryEventDto { TaskId = 1, EventType = "complete", ElapsedSeconds = 18 });
 
             var dash = researchService.BuildResearchDashboard();
-            assert(dash.TotalTasks == 10 && dash.Overall.StudentCount == 3, "Research: Dashboard aggregates all students across grades");
-            assert(dash.GradeGroups.Count == 5 && dash.FieldGroups.Count == 6 && dash.TaskMetrics.Count == 10, "Research: Standard + custom grade/field groups and 10-task comparisons computed");
-            assert(dash.Overall.MedianProgressPercent == 10.0 && dash.Overall.StdDevProgressPercent > 0 && dash.Overall.AvgLearningProgressPercent > 0,
-                "Research P2: Dashboard computes SD, Median, Learning (G1-8), and Transfer (G9-10) statistics");
+            assert(dash.TotalTasks == 6 && dash.Overall.StudentCount == 3, "Research: Dashboard aggregates all students across grades");
+            assert(dash.VersionGroups.Count == 2 && dash.VersionGroups[0].StudentCount == 2 && dash.VersionGroups[1].StudentCount == 1, "Research: Dashboard computes V1 vs V2 comparison groups");
+            assert(dash.GradeGroups.Count == 5 && dash.FieldGroups.Count == 6 && dash.TaskMetrics.Count == 6, "Research: Standard + custom grade/field groups and 6-task comparisons computed");
+            assert(dash.Overall.MedianProgressPercent == 16.7 && dash.Overall.StdDevProgressPercent > 0 && dash.Overall.AvgLearningProgressPercent > 0,
+                "Research P2: Dashboard computes SD, Median, Learning (G1-4), and Evaluation (G5-6) statistics");
 
             var eceDetail = researchService.BuildStudentComparativeDetail(namedJoin.Data.StudentId);
-            assert(eceDetail != null && eceDetail.Summary.CompletedCount == 2 && eceDetail.Summary.LearningProgressPercent == 25.0 && eceDetail.GradeGroup.StudentCount == 2 && eceDetail.OverallGroup.StudentCount == 3 && eceDetail.Tasks.Count == 10, "Research: 3-way student comparative detail (self vs grade vs overall) is accurate");
+            assert(eceDetail != null && eceDetail.Summary.CompletedCount == 2 && eceDetail.Summary.LearningProgressPercent == 50.0 && eceDetail.GradeGroup.StudentCount == 2 && eceDetail.OverallGroup.StudentCount == 3 && eceDetail.Tasks.Count == 6, "Research: 3-way student comparative detail (self vs grade vs overall) is accurate");
 
             byte[] xlsxBytes = excelService.ExportResearchWorkbook(dash);
             assert(xlsxBytes.Length > 500 && xlsxBytes[0] == (byte)'P' && xlsxBytes[1] == (byte)'K', "Research: Excel export produces valid OpenXML .xlsx ZIP workbook");
             using (var msFull = new MemoryStream(xlsxBytes))
             using (var zipFull = new System.IO.Compression.ZipArchive(msFull, System.IO.Compression.ZipArchiveMode.Read))
             {
-                bool all5Sheets = Enumerable.Range(1, 5).All(i => zipFull.GetEntry($"xl/worksheets/sheet{i}.xml") != null);
-                assert(all5Sheets, "Research P2: Excel workbook contains all 5 worksheets (sheet1..sheet5)");
+                bool all6Sheets = Enumerable.Range(1, 6).All(i => zipFull.GetEntry($"xl/worksheets/sheet{i}.xml") != null);
+                assert(all6Sheets, "Research P2: Excel workbook contains all 6 worksheets (sheet1..sheet6)");
             }
 
             byte[] anonXlsx = excelService.ExportResearchWorkbook(dash, anonymize: true);
@@ -316,11 +317,11 @@ public static class LmsTests
             {
                 using var r1 = new StreamReader(zipAnon.GetEntry("xl/worksheets/sheet1.xml")!.Open());
                 string anonSheet1 = r1.ReadToEnd();
-                using var r5 = new StreamReader(zipAnon.GetEntry("xl/worksheets/sheet5.xml")!.Open());
-                string anonSheet5 = r5.ReadToEnd();
+                using var r6 = new StreamReader(zipAnon.GetEntry("xl/worksheets/sheet6.xml")!.Open());
+                string anonSheet6 = r6.ReadToEnd();
                 assert(anonSheet1.Contains("Katılımcı #001", StringComparison.Ordinal) && !anonSheet1.Contains("Ece Kaya", StringComparison.Ordinal)
-                    && anonSheet5.Contains("Katılımcı #001", StringComparison.Ordinal) && !anonSheet5.Contains("Ece Kaya", StringComparison.Ordinal),
-                    "KVKK P2: Anonymous Excel export masks student real names with Katılımcı #001 across sheet1 and sheet5");
+                    && anonSheet6.Contains("Katılımcı #001", StringComparison.Ordinal) && !anonSheet6.Contains("Ece Kaya", StringComparison.Ordinal),
+                    "KVKK P2: Anonymous Excel export masks student real names with Katılımcı #001 across sheet1 and sheet6");
             }
 
             // 9b. OTP 5-attempt lockout on VerifyEmail, ConfirmEmailChange, CompletePasswordReset

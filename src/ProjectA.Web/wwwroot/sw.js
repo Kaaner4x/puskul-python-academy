@@ -1,7 +1,7 @@
-const CACHE_VERSION = 'puskul-python-pwa-v36';
+const CACHE_VERSION = 'puskul-python-pwa-v45';
 const OFFLINE_URL = '/offline.html';
 
-const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/akademi', '/academy', '/api/'];
+const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/v1', '/v2', '/akademi', '/academy', '/api/'];
 
 const LAZY_LOVE_ASSETS = new Set([
     '/love/stage.html',
@@ -30,12 +30,13 @@ const PRECACHE_ASSETS = [
     '/js/python-academy/levels-ch1.js',
     '/js/python-academy/love-stage-bridge.js',
     '/js/python-academy/path-fork-engine.js',
-    '/js/python-academy/python-parsons-editor.js',
     '/js/python-academy/python-code-glossary.js',
     '/js/python-academy/python-slot-editor.js',
     '/js/python-academy/python-ast-runner.js',
     '/js/python-academy/python-puskul-guide.js',
+    '/js/python-academy/python-academy-ui.js',
     '/js/python-academy/python-academy-controller.js',
+    '/js/python-academy/lesson-video-player.js',
     '/js/student-telemetry.js',
     '/img/firca.svg',
     '/img/firca-yuz.svg',
@@ -54,6 +55,12 @@ self.addEventListener('install', (event) => {
             )
         ).then(() => self.skipWaiting())
     );
+});
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SKIP_WAITING') {
+        self.skipWaiting();
+    }
 });
 
 self.addEventListener('activate', (event) => {
@@ -77,7 +84,15 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
     const lowerPath = url.pathname.toLowerCase();
-    if (NO_CACHE_PREFIXES.some((prefix) => lowerPath.startsWith(prefix))) return;
+    const isNoCache = NO_CACHE_PREFIXES.some((prefix) => lowerPath.startsWith(prefix));
+    if (isNoCache) {
+        if (request.mode === 'navigate') {
+            event.respondWith(
+                fetch(request).catch(() => caches.match(OFFLINE_URL))
+            );
+        }
+        return;
+    }
 
     if (request.mode === 'navigate') {
         event.respondWith(

@@ -10,15 +10,18 @@ public class AcademyController : Controller
     private readonly ICurriculumService _curriculumService;
     private readonly IStudentSessionService? _studentService;
     private readonly IStudentCookieAccessor? _cookieAccessor;
+    private readonly IConfiguration? _configuration;
 
     public AcademyController(
         ICurriculumService curriculumService,
         IStudentSessionService? studentService = null,
-        IStudentCookieAccessor? cookieAccessor = null)
+        IStudentCookieAccessor? cookieAccessor = null,
+        IConfiguration? configuration = null)
     {
         _curriculumService = curriculumService;
         _studentService = studentService;
         _cookieAccessor = cookieAccessor;
+        _configuration = configuration;
     }
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -109,8 +112,30 @@ public class AcademyController : Controller
             return RedirectToAction("Index");
         }
 
+        string expVersion = ResolveExperimentVersionForCurrentVisitor();
         ViewData["TotalTaskCount"] = _curriculumService.GetTotalTaskCount();
+        ViewData["ExperimentVersion"] = expVersion;
+        if (_configuration != null)
+        {
+            ViewData["LessonVideo"] = LessonVideoCatalog.GetVideoForTask(_configuration, expVersion, task.Id);
+        }
         return View(task);
+    }
+
+    private string ResolveExperimentVersionForCurrentVisitor()
+    {
+        int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
+        if (activeStudentId.HasValue && _studentService != null)
+        {
+            var state = _studentService.GetStudentState(activeStudentId.Value);
+            if (state != null && !string.IsNullOrWhiteSpace(state.ExperimentVersion))
+            {
+                return state.ExperimentVersion;
+            }
+        }
+
+        string? cookieVer = Request?.Cookies[StudentJoinController.VersionCookieName];
+        return string.Equals(cookieVer, "V2", StringComparison.OrdinalIgnoreCase) ? "V2" : "V1";
     }
 
     public sealed class CompleteTaskRequest
@@ -135,6 +160,16 @@ public class AcademyController : Controller
             if (!_studentService.IsTaskUnlockedForStudent(activeStudentId.Value, req.TaskId))
             {
                 return StatusCode(403, new { ok = false });
+            }
+            var state = _studentService.GetStudentState(activeStudentId.Value);
+            if (state != null && !state.CompletedTaskIds.Contains(req.TaskId))
+            {
+                _studentService.RecordTelemetry(activeStudentId.Value, new ProjectA.Services.DTOs.TelemetryEventDto
+                {
+                    TaskId = req.TaskId,
+                    EventType = "complete",
+                    ElapsedSeconds = 0
+                });
             }
             return Ok(new { ok = true, maxUnlocked = Math.Min(totalTasks, req.TaskId + 1) });
         }

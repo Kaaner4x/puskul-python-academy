@@ -10,6 +10,8 @@ public sealed class SecurityHeadersMiddleware
         "style-src 'self' 'unsafe-inline'; " +
         "font-src 'self'; " +
         "img-src 'self' data:; " +
+        "media-src 'self'; " +
+        "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com; " +
         "connect-src 'self'; " +
         "worker-src 'self'; " +
         "manifest-src 'self'; " +

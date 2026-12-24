@@ -50,41 +50,43 @@ namespace ProjectA.Web.Tests
                 }
             }
 
-            // Test 1: PythonTaskRepository integrity (10 challenging 5-8th grade tasks)
+            // Test 1: PythonTaskRepository integrity (6 if-only 5-8th grade tasks)
             var repo = new InMemoryPythonTaskRepository();
             RunSection("RepositoryIntegrity", () =>
             {
             var allTasks = repo.GetAllTasks();
-            Assert(allTasks.Count == 10, "PythonTaskRepository contains exactly 10 tasks");
-            Assert(repo.GetTotalTaskCount() == 10, "GetTotalTaskCount returns 10");
-            Assert(repo.GetTasksByChapter(1).Count == 10, "Chapter 1 contains all 10 tasks");
+            Assert(allTasks.Count == 6, "PythonTaskRepository contains exactly 6 tasks");
+            Assert(repo.GetTotalTaskCount() == 6, "GetTotalTaskCount returns 6");
+            Assert(repo.GetTasksByChapter(1).Count == 4, "Chapter 1 contains 4 learning tasks");
+            Assert(repo.GetTasksByChapter(2).Count == 2, "Chapter 2 contains 2 evaluation tasks");
 
-            for (int id = 1; id <= 10; id++)
+            for (int id = 1; id <= 6; id++)
             {
                 var task = repo.GetTaskById(id);
                 Assert(task != null, $"Python Task {id} exists");
                 if (task != null)
                 {
-                    Assert(task.ChapterId == 1, $"Task {id} belongs to Chapter 1");
+                    int expectedChapter = id <= 4 ? 1 : 2;
+                    Assert(task.ChapterId == expectedChapter, $"Task {id} belongs to Chapter {expectedChapter}");
                     Assert(!string.IsNullOrWhiteSpace(task.Title), $"Task {id} has Title");
                     Assert(!string.IsNullOrWhiteSpace(task.Concept), $"Task {id} has Concept");
                     Assert(!string.IsNullOrWhiteSpace(task.Instruction), $"Task {id} has Instruction");
                     Assert(string.IsNullOrEmpty(task.Hint), $"Task {id} has no Hint (Pure Exam Mode)");
                     Assert(task.PreviousId == (id > 1 ? id - 1 : 0), $"Task {id} PreviousId is valid");
-                    Assert(task.NextId == (id < 10 ? id + 1 : 0), $"Task {id} NextId is valid");
+                    Assert(task.NextId == (id < 6 ? id + 1 : 0), $"Task {id} NextId is valid");
                     Assert(!string.IsNullOrWhiteSpace(task.Slug) && Regex.IsMatch(task.Slug, @"^[a-z0-9-]+$"), $"Task {id} has valid URL slug");
                 }
             }
 
-            Assert(allTasks.Select(t => t.Slug).Distinct().Count() == 10, "All 10 tasks have unique slugs");
+            Assert(allTasks.Select(t => t.Slug).Distinct().Count() == 6, "All 6 tasks have unique slugs");
             Assert(repo.GetTaskById(0) == null, "GetTaskById(0) returns null");
-            Assert(repo.GetTaskById(11) == null, "GetTaskById(11) returns null");
-            Assert(repo.GetTaskBySlug("ilk-karar")?.Id == 1, "GetTaskBySlug('ilk-karar') resolves Task 1");
+            Assert(repo.GetTaskById(7) == null, "GetTaskById(7) returns null");
+            Assert(repo.GetTaskBySlug("sadece-if")?.Id == 1, "GetTaskBySlug('sadece-if') resolves Task 1");
             Assert(repo.GetTaskBySlug("olmayan-gorev") == null, "GetTaskBySlug rejects unknown slug");
 
             // Test 2: CurriculumService, Controllers & HealthCheck (Strict N-Tier: Presentation -> Services -> Data -> Domain)
             var curriculumService = new CurriculumService(repo);
-            Assert(curriculumService.GetTotalTaskCount() == 10, "CurriculumService.GetTotalTaskCount returns 10");
+            Assert(curriculumService.GetTotalTaskCount() == 6, "CurriculumService.GetTotalTaskCount returns 6");
             Assert(curriculumService.GetTasksByChapter(99).Count == 0, "CurriculumService rejects invalid chapter id");
 
             var homeController = new HomeController(NullLogger<HomeController>.Instance, curriculumService);
@@ -93,10 +95,10 @@ namespace ProjectA.Web.Tests
 
             var academyController = new AcademyController(curriculumService);
             Assert(academyController.Index() is ViewResult, "AcademyController.Index returns ViewResult");
-            Assert(academyController.Task("ilk-karar") is ViewResult, "AcademyController.Task('ilk-karar') returns ViewResult");
+            Assert(academyController.Task("sadece-if") is ViewResult, "AcademyController.Task('sadece-if') returns ViewResult");
             Assert(academyController.Task("5") is RedirectToActionResult, "AcademyController.Task('5') blocks numeric ID parameter");
-            Assert(academyController.Task("ilk-dongu-ve-kapilar") is RedirectToActionResult, "AcademyController.Task('ilk-dongu-ve-kapilar') blocks skipping ahead to locked Task 5");
-            Assert(academyController.Task("buyuk-kapi-finali") is RedirectToActionResult, "AcademyController.Task('buyuk-kapi-finali') blocks skipping ahead to locked Task 10");
+            Assert(academyController.Task("karma-degerlendirme-1") is RedirectToActionResult, "AcademyController.Task('karma-degerlendirme-1') blocks skipping ahead to locked Task 5");
+            Assert(academyController.Task("karma-degerlendirme-2") is RedirectToActionResult, "AcademyController.Task('karma-degerlendirme-2') blocks skipping ahead to locked Task 6");
             Assert(academyController.Task("gecersiz-slug") is RedirectToActionResult, "AcademyController.Task('gecersiz-slug') redirects cleanly");
 
             var healthCheck = new CurriculumHealthCheck(curriculumService);
@@ -184,8 +186,8 @@ namespace ProjectA.Web.Tests
             if (File.Exists(ch1Js))
             {
                 string ch1Content = File.ReadAllText(ch1Js);
-                Assert(Regex.Matches(ch1Content, @"scene:\s*'pathfork'").Count == 10, "levels-ch1.js has all 10 tasks on scene: 'pathfork'");
-                Assert(Regex.Matches(ch1Content, @"mode:\s*'predict'").Count == 10, "levels-ch1.js has all 10 tasks in mode: 'predict'");
+                Assert(Regex.Matches(ch1Content, @"scene:\s*'pathfork'").Count == 6, "levels-ch1.js has all 6 tasks on scene: 'pathfork'");
+                Assert(Regex.Matches(ch1Content, @"mode:\s*'predict'").Count == 6, "levels-ch1.js has all 6 tasks in mode: 'predict'");
                 Assert(!Regex.IsMatch(ch1Content, @"\b(x_git|y_git|coord)\b", RegexOptions.IgnoreCase), "levels-ch1.js contains zero coordinate terms (x_git/y_git/coord)");
 
                 var ch1Literals = Regex.Matches(ch1Content, @"'([^']*)'")

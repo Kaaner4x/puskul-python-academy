@@ -74,6 +74,13 @@ builder.Services.AddSingleton<IPythonTaskRepository, InMemoryPythonTaskRepositor
 string? postgresUrl = builder.Configuration["DATABASE_URL"]
     ?? builder.Configuration.GetConnectionString("Postgres");
 bool usePostgres = !string.IsNullOrWhiteSpace(postgresUrl);
+bool allowLocalSqlite = string.Equals(builder.Configuration["PUSKUL_ALLOW_SQLITE"], "true", StringComparison.OrdinalIgnoreCase);
+
+if (!usePostgres && builder.Environment.IsProduction() && !allowLocalSqlite)
+{
+    throw new InvalidOperationException(
+        "DATABASE_URL (Neon PostgreSQL) must be set in Production. Ephemeral SQLite fallback is disabled in Production.");
+}
 
 if (usePostgres)
 {
@@ -281,6 +288,22 @@ var app = builder.Build();
 {
     var authSeed = app.Services.GetRequiredService<ITeacherAuthService>();
     AdminBootstrapHelper.EnsureAdminAccount(authSeed, app.Configuration, app.Environment, app.Logger);
+
+    int configuredVideos = new[]
+    {
+        app.Configuration["LessonVideos:V1:Task1"],
+        app.Configuration["LessonVideos:V1:Task2"],
+        app.Configuration["LessonVideos:V1:Task3"],
+        app.Configuration["LessonVideos:V1:Task4"],
+        app.Configuration["LessonVideos:V2:Combined"]
+    }.Count(v => !string.IsNullOrWhiteSpace(v));
+
+    app.Logger.LogInformation(
+        "Puskul startup ready: Env={Env}, Database={Database}, Tasks={Tasks}, ConfiguredVideos={ConfiguredVideos}/5",
+        app.Environment.EnvironmentName,
+        usePostgres ? "NeonPostgreSQL" : "SQLiteLocal",
+        app.Services.GetRequiredService<ICurriculumService>().GetTotalTaskCount(),
+        configuredVideos);
 }
 
 app.UseForwardedHeaders();

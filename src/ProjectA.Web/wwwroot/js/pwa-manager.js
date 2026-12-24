@@ -19,17 +19,25 @@
         _registerServiceWorker() {
             if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
 
+            let reloadedForUpdate = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (!reloadedForUpdate) {
+                    reloadedForUpdate = true;
+                    window.location.reload();
+                }
+            });
+
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((registration) => {
                     if (registration.waiting && navigator.serviceWorker.controller) {
-                        this._showUpdateBanner();
+                        this._showUpdateBanner(registration.waiting);
                     }
                     registration.addEventListener('updatefound', () => {
                         const newWorker = registration.installing;
                         if (!newWorker) return;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                this._showUpdateBanner();
+                                this._showUpdateBanner(newWorker);
                             }
                         });
                     });
@@ -39,7 +47,7 @@
             });
         }
 
-        _showUpdateBanner() {
+        _showUpdateBanner(waitingWorker) {
             if (document.getElementById('pwaUpdateBanner')) return;
             const toast = document.createElement('div');
             toast.id = 'pwaUpdateBanner';
@@ -54,15 +62,55 @@
             reloadBtn.type = 'button';
             reloadBtn.className = 'pwa-update-reload-btn';
             reloadBtn.textContent = 'Yenile';
-            reloadBtn.addEventListener('click', () => window.location.reload());
+            reloadBtn.addEventListener('click', () => {
+                if (waitingWorker && typeof waitingWorker.postMessage === 'function') {
+                    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+                } else {
+                    window.location.reload();
+                }
+            });
 
             toast.appendChild(text);
             toast.appendChild(reloadBtn);
             document.body.appendChild(toast);
         }
 
+        _isIosSafariNonStandalone() {
+            if (typeof navigator === 'undefined' || typeof window === 'undefined') return false;
+            const ua = navigator.userAgent || '';
+            const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            return isIos && !isStandalone;
+        }
+
+        _showIosInstallHint() {
+            if (document.getElementById('pwaIosHintBanner')) return;
+            const banner = document.createElement('div');
+            banner.id = 'pwaIosHintBanner';
+            banner.className = 'pwa-update-banner';
+            banner.setAttribute('role', 'status');
+            banner.setAttribute('aria-live', 'polite');
+
+            const text = document.createElement('span');
+            text.textContent = 'Yüklemek için Paylaş simgesine dokunup "Ana Ekrana Ekle" seç.';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'pwa-update-reload-btn';
+            closeBtn.textContent = 'Tamam';
+            closeBtn.addEventListener('click', () => banner.remove());
+
+            banner.appendChild(text);
+            banner.appendChild(closeBtn);
+            document.body.appendChild(banner);
+        }
+
         _setupInstallPrompt() {
             this.installBtn = document.getElementById('pwaInstallBtn');
+
+            if (this.installBtn && this._isIosSafariNonStandalone()) {
+                this.installBtn.classList.remove('d-none');
+            }
 
             window.addEventListener('beforeinstallprompt', (event) => {
                 event.preventDefault();
@@ -74,7 +122,12 @@
 
             if (this.installBtn) {
                 this.installBtn.addEventListener('click', async () => {
-                    if (!this.deferredPrompt) return;
+                    if (!this.deferredPrompt) {
+                        if (this._isIosSafariNonStandalone()) {
+                            this._showIosInstallHint();
+                        }
+                        return;
+                    }
                     this.deferredPrompt.prompt();
                     try {
                         await this.deferredPrompt.userChoice;

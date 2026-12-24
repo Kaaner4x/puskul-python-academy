@@ -54,7 +54,7 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
             taskMap ??= new Dictionary<int, StudentTaskStat>();
 
             int completed = 0, learningCompleted = 0, transferCompleted = 0;
-            int attempts = 0, synErr = 0, logErr = 0, hints = 0, timeSec = 0;
+            int attempts = 0, synErr = 0, logErr = 0, hints = 0, timeSec = 0, videoWatchSec = 0, videoSkips = 0;
             var statusMap = new Dictionary<int, string>(totalTasks);
 
             foreach (var task in allTasks)
@@ -64,7 +64,7 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                     if (stat.IsCompleted)
                     {
                         completed++;
-                        if (task.Id <= 8) learningCompleted++;
+                        if (task.ChapterId <= 1) learningCompleted++;
                         else transferCompleted++;
                     }
                     attempts += stat.AttemptCount;
@@ -72,6 +72,8 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                     logErr += stat.LogicErrorCount;
                     hints += stat.HintCount;
                     timeSec += stat.TimeSpentSeconds;
+                    videoWatchSec += stat.VideoWatchSeconds;
+                    videoSkips += stat.VideoSkipCount;
 
                     statusMap[task.Id] = ResolveStatus(stat);
                 }
@@ -81,8 +83,8 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                 }
             }
 
-            int learningTotal = Math.Max(1, allTasks.Count(t => t.Id <= 8));
-            int transferTotal = Math.Max(1, allTasks.Count(t => t.Id > 8));
+            int learningTotal = Math.Max(1, allTasks.Count(t => t.ChapterId <= 1));
+            int transferTotal = Math.Max(1, allTasks.Count(t => t.ChapterId > 1));
 
             rawSummaries.Add(new RawStudentMetrics
             {
@@ -96,6 +98,8 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                 LogicErrors = logErr,
                 Hints = hints,
                 TimeSeconds = timeSec,
+                VideoWatchSeconds = videoWatchSec,
+                VideoSkips = videoSkips,
                 IsOnline = (now - st.LastActiveAtUtc).TotalMinutes <= 5,
                 TaskMap = taskMap,
                 StatusMap = statusMap
@@ -103,6 +107,12 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
         }
 
         var overallGroup = AggregateGroup("Tüm Öğrenciler (5–8)", rawSummaries);
+
+        var versionGroups = new List<GroupComparisonDto>
+        {
+            AggregateGroup("V1 (Parçalı Video)", rawSummaries.Where(r => !string.Equals(r.Student.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList()),
+            AggregateGroup("V2 (Tek Video)", rawSummaries.Where(r => string.Equals(r.Student.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList())
+        };
 
         var allGradeNames = OrderedGrades
             .Concat(rawSummaries.Select(r => r.Student.GradeSection).Where(g => !string.IsNullOrWhiteSpace(g)))
@@ -189,6 +199,7 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                 FullName = r.Student.FullName,
                 GradeSection = r.Student.GradeSection,
                 FieldArea = r.Student.FieldArea,
+                ExperimentVersion = string.IsNullOrWhiteSpace(r.Student.ExperimentVersion) ? "V1" : r.Student.ExperimentVersion,
                 CompletedCount = r.Completed,
                 TotalTasks = totalTasks,
                 ProgressPercent = r.ProgressPercent,
@@ -199,6 +210,8 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                 TotalLogicErrors = r.LogicErrors,
                 TotalHints = r.Hints,
                 TotalTimeSeconds = r.TimeSeconds,
+                TotalVideoWatchSeconds = r.VideoWatchSeconds,
+                TotalVideoSkips = r.VideoSkips,
                 IsOnlineNow = r.IsOnline,
                 LastActiveAtUtc = r.Student.LastActiveAtUtc,
                 GradeGroupAvgPercent = gradeAvg,
@@ -242,6 +255,7 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
             TotalTasks = totalTasks,
             Overall = overallGroup,
             OnlineStudentCount = rawSummaries.Count(r => r.IsOnline),
+            VersionGroups = versionGroups,
             GradeGroups = gradeGroups,
             FieldGroups = fieldGroups,
             TaskMetrics = taskMetrics,
@@ -318,7 +332,9 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
             AvgSyntaxErrors = Math.Round(items.Average(x => x.SyntaxErrors), 1),
             AvgLogicErrors = Math.Round(items.Average(x => x.LogicErrors), 1),
             AvgHints = Math.Round(items.Average(x => x.Hints), 1),
-            AvgTimeSeconds = Math.Round(items.Average(x => x.TimeSeconds), 1)
+            AvgTimeSeconds = Math.Round(items.Average(x => x.TimeSeconds), 1),
+            AvgVideoWatchSeconds = Math.Round(items.Average(x => x.VideoWatchSeconds), 1),
+            AvgVideoSkips = Math.Round(items.Average(x => x.VideoSkips), 2)
         };
     }
 
@@ -342,6 +358,8 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
         public int LogicErrors { get; init; }
         public int Hints { get; init; }
         public int TimeSeconds { get; init; }
+        public int VideoWatchSeconds { get; init; }
+        public int VideoSkips { get; init; }
         public bool IsOnline { get; init; }
         public Dictionary<int, StudentTaskStat> TaskMap { get; init; } = new();
         public Dictionary<int, string> StatusMap { get; init; } = new();

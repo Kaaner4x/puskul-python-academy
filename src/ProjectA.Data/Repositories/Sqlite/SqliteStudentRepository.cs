@@ -17,7 +17,7 @@ public sealed class SqliteStudentRepository : IStudentRepository
     }
 
     private const string SelectColumns =
-        "Id, ClassroomId, FullName, GradeSection, FieldArea, PinHash, CreatedAtUtc, LastActiveAtUtc";
+        "Id, ClassroomId, FullName, GradeSection, FieldArea, ExperimentVersion, PinHash, CreatedAtUtc, LastActiveAtUtc";
 
     public Student? GetById(int id)
     {
@@ -79,14 +79,15 @@ public sealed class SqliteStudentRepository : IStudentRepository
         using var conn = _factory.CreateConnection();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Students (ClassroomId, FullName, GradeSection, FieldArea, PinHash, CreatedAtUtc, LastActiveAtUtc)
-            VALUES ($cid, $name, $grade, $field, $pinHash, $created, $active);
+            INSERT INTO Students (ClassroomId, FullName, GradeSection, FieldArea, ExperimentVersion, PinHash, CreatedAtUtc, LastActiveAtUtc)
+            VALUES ($cid, $name, $grade, $field, $version, $pinHash, $created, $active);
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$cid", student.ClassroomId);
         cmd.Parameters.AddWithValue("$name", student.FullName.Trim());
         cmd.Parameters.AddWithValue("$grade", student.GradeSection.Trim());
         cmd.Parameters.AddWithValue("$field", string.IsNullOrWhiteSpace(student.FieldArea) ? "Diğer" : student.FieldArea.Trim());
+        cmd.Parameters.AddWithValue("$version", string.IsNullOrWhiteSpace(student.ExperimentVersion) ? "V1" : student.ExperimentVersion.Trim().ToUpperInvariant());
         cmd.Parameters.AddWithValue("$pinHash", student.PinHash ?? string.Empty);
         cmd.Parameters.AddWithValue("$created", student.CreatedAtUtc.ToString("O", CultureInfo.InvariantCulture));
         cmd.Parameters.AddWithValue("$active", student.LastActiveAtUtc.ToString("O", CultureInfo.InvariantCulture));
@@ -132,8 +133,9 @@ public sealed class SqliteStudentRepository : IStudentRepository
         FullName = r.GetString(2),
         GradeSection = r.GetString(3),
         FieldArea = r.IsDBNull(4) ? "Diğer" : r.GetString(4),
-        PinHash = r.IsDBNull(5) ? string.Empty : r.GetString(5),
-        CreatedAtUtc = DateTime.Parse(r.GetString(6), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-        LastActiveAtUtc = DateTime.Parse(r.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+        ExperimentVersion = r.IsDBNull(5) ? "V1" : r.GetString(5),
+        PinHash = r.IsDBNull(6) ? string.Empty : r.GetString(6),
+        CreatedAtUtc = DateTime.Parse(r.GetString(7), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        LastActiveAtUtc = DateTime.Parse(r.GetString(8), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
     };
 }

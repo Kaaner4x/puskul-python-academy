@@ -1184,3 +1184,13 @@ button:focus-visible,
   background: #EDE7F6;
   color: #4E2776;
 }
+
+.privacy-mascot-img {
+  width: 52px;
+  height: auto;
+}
+
+.error-mascot-img {
+  width: 110px;
+  height: auto;
+}

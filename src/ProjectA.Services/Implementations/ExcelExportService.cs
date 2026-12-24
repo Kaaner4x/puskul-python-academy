@@ -20,6 +20,7 @@ public sealed class ExcelExportService : IExcelExportService
         var sheets = new List<(string Name, List<object?[]> Rows)>
         {
             ("Ogrenci_Kiyaslama", BuildStudentComparisonRows(dashboard, anonMap)),
+            ("Versiyon_V1_V2", BuildGroupRows("Versiyon", dashboard.VersionGroups, dashboard.Overall)),
             ("Sinif_Gruplari", BuildGroupRows("Sınıf Grubu", dashboard.GradeGroups, dashboard.Overall)),
             ("Alan_Gruplari", BuildGroupRows("Alan Grubu", dashboard.FieldGroups, dashboard.Overall)),
             ("Gorev_Analizi", BuildTaskMetricRows(dashboard)),
@@ -50,13 +51,13 @@ public sealed class ExcelExportService : IExcelExportService
         {
             new object?[]
             {
-                "Öğrenci ID", "Ad Soyad", "Sınıf", "Alan",
+                "Öğrenci ID", "Ad Soyad", "Versiyon", "Sınıf", "Alan",
                 "Tamamlanan", "Toplam Görev", "Başarı %",
-                "Öğrenme (G1-8) %", "Transfer (G9-10) %",
+                "Öğrenme (G1-4) %", "Değerlendirme (G5-6) %",
                 "Kendi Sınıf Ort %", "Sınıf Farkı %",
                 "Genel Ort %", "Genel Farkı %",
                 "Alan Ort %",
-                "Toplam Deneme", "Sözdizimi Hatası", "Mantık Hatası", "İpucu", "Toplam Süre (sn)", "Son Aktivite (UTC)"
+                "Toplam Deneme", "Sözdizimi Hatası", "Mantık Hatası", "İpucu", "Toplam Süre (sn)", "Video İzleme (sn)", "Video Atlama", "Son Aktivite (UTC)"
             }
         };
 
@@ -65,13 +66,14 @@ public sealed class ExcelExportService : IExcelExportService
             string displayName = anonMap != null && anonMap.TryGetValue(s.StudentId, out var alias) ? alias : s.FullName;
             rows.Add(new object?[]
             {
-                s.StudentId, displayName, s.GradeSection, s.FieldArea,
+                s.StudentId, displayName, s.ExperimentVersion, s.GradeSection, s.FieldArea,
                 s.CompletedCount, s.TotalTasks, s.ProgressPercent,
                 s.LearningProgressPercent, s.TransferProgressPercent,
                 s.GradeGroupAvgPercent, s.DeltaVsGradePercent,
                 s.OverallAvgPercent, s.DeltaVsOverallPercent,
                 s.FieldGroupAvgPercent,
                 s.TotalAttempts, s.TotalSyntaxErrors, s.TotalLogicErrors, s.TotalHints, s.TotalTimeSeconds,
+                s.TotalVideoWatchSeconds, s.TotalVideoSkips,
                 s.LastActiveAtUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
             });
         }
@@ -85,8 +87,8 @@ public sealed class ExcelExportService : IExcelExportService
             new object?[]
             {
                 headerTitle, "Öğrenci Sayısı", "Ort. Tamamlanan", "Ort. Başarı %",
-                "SD (Başarı %)", "Medyan (Başarı %)", "Öğrenme (G1-8) %", "Transfer (G9-10) %",
-                "Ort. Deneme", "Ort. Sözdizimi Hatası", "Ort. Mantık Hatası", "Ort. İpucu", "Ort. Süre (sn)"
+                "SD (Başarı %)", "Medyan (Başarı %)", "Öğrenme (G1-4) %", "Değerlendirme (G5-6) %",
+                "Ort. Deneme", "Ort. Sözdizimi Hatası", "Ort. Mantık Hatası", "Ort. İpucu", "Ort. Süre (sn)", "Ort. Video (sn)", "Ort. Video Atlama"
             }
         };
 
@@ -96,7 +98,7 @@ public sealed class ExcelExportService : IExcelExportService
             {
                 g.GroupName, g.StudentCount, g.AvgCompletedTasks, g.AvgProgressPercent,
                 g.StdDevProgressPercent, g.MedianProgressPercent, g.AvgLearningProgressPercent, g.AvgTransferProgressPercent,
-                g.AvgAttempts, g.AvgSyntaxErrors, g.AvgLogicErrors, g.AvgHints, g.AvgTimeSeconds
+                g.AvgAttempts, g.AvgSyntaxErrors, g.AvgLogicErrors, g.AvgHints, g.AvgTimeSeconds, g.AvgVideoWatchSeconds, g.AvgVideoSkips
             });
         }
 
@@ -104,7 +106,7 @@ public sealed class ExcelExportService : IExcelExportService
         {
             overall.GroupName, overall.StudentCount, overall.AvgCompletedTasks, overall.AvgProgressPercent,
             overall.StdDevProgressPercent, overall.MedianProgressPercent, overall.AvgLearningProgressPercent, overall.AvgTransferProgressPercent,
-            overall.AvgAttempts, overall.AvgSyntaxErrors, overall.AvgLogicErrors, overall.AvgHints, overall.AvgTimeSeconds
+            overall.AvgAttempts, overall.AvgSyntaxErrors, overall.AvgLogicErrors, overall.AvgHints, overall.AvgTimeSeconds, overall.AvgVideoWatchSeconds, overall.AvgVideoSkips
         });
 
         return rows;

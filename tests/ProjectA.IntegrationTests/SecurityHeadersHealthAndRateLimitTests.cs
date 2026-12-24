@@ -103,8 +103,8 @@ public sealed class SecurityHeadersHealthAndRateLimitTests
         Assert.Equal("application/xml", response.Content.Headers.ContentType?.MediaType);
 
         string xml = await response.Content.ReadAsStringAsync();
-        Assert.Contains("/Akademi/Gorev/ilk-karar", xml);
-        Assert.Contains("/Akademi/Gorev/buyuk-kapi-finali", xml);
+        Assert.Contains("/Akademi/Gorev/sadece-if", xml);
+        Assert.Contains("/Akademi/Gorev/karma-degerlendirme-2", xml);
         Assert.Contains("/Home/Privacy", xml);
     }
 

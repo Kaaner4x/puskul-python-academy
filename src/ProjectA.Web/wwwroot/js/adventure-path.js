@@ -65,7 +65,7 @@ class AdventurePathUI {
                 const detail = ev && ev.detail ? ev.detail : null;
                 if (detail && Array.isArray(detail.completedTaskIds) && this.root) {
                     const completedSet = new Set(detail.completedTaskIds.map((id) => parseInt(id, 10)).filter((n) => !Number.isNaN(n)));
-                    const total = parseInt(detail.totalTasks, 10) || this.nodes.length || 10;
+                    const total = parseInt(detail.totalTasks, 10) || this.nodes.length || 6;
                     let computedMax = total;
                     for (let id = 1; id <= total; id++) {
                         if (!completedSet.has(id)) {
@@ -450,7 +450,7 @@ class AdventurePathUI {
             });
 
         if (chapterNodes.length < 2) {
-            svg.innerHTML = '';
+            svg.replaceChildren();
             return;
         }
 
@@ -476,7 +476,7 @@ class AdventurePathUI {
 
         const { fullPath, completedPath } = this.buildSnakePathData(points, width);
 
-        svg.innerHTML = '';
+        svg.replaceChildren();
         if (!fullPath) return;
 
         this.appendPath(svg, fullPath, 'panorama-road-shadow');

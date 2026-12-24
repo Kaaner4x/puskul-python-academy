@@ -6,7 +6,7 @@
     var rawTitle = ViewData["Title"]?.ToString() ?? "Püskül";
     var pageTitle = rawTitle.Contains("Püskül", StringComparison.OrdinalIgnoreCase) ? rawTitle : $"{rawTitle} - Püskül";
     var metaDescription = ViewData["MetaDescription"]?.ToString()
-        ?? "Püskül Python Akademi — 5–8. sınıf ve BİLSEM öğrencileri için 10 görevlik görsel Python 3 kod okuma, tahmin etme ve kıyaslamalı araştırma platformu.";
+        ?? "Püskül Python Akademi — 5–8. sınıf öğrencileri için 6 görevlik görsel Python 3 if karar yapıları kod okuma ve tahmin platformu.";
     var canonicalUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
 }
 <!DOCTYPE html>
@@ -33,7 +33,7 @@
         "inLanguage": "tr",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
-        "educationalLevel": "5-8. Sınıf / BİLSEM",
+        "educationalLevel": "5-8. Sınıf",
         "isAccessibleForFree": true
     }
     </script>

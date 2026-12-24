@@ -11,6 +11,8 @@ public sealed class StudentTaskStat
     public int LogicErrorCount { get; set; }
     public int HintCount { get; set; }
     public int TimeSpentSeconds { get; set; }
+    public int VideoWatchSeconds { get; set; }
+    public int VideoSkipCount { get; set; }
     public DateTime? CompletedAtUtc { get; set; }
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
 }

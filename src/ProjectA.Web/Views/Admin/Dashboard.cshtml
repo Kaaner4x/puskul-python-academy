@@ -71,6 +71,51 @@
         </div>
     </div>
 
+    <div class="teacher-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold mb-0">🎬 Versiyon Karşılaştırması (V1 Parçalı Video vs V2 Tek Video)</h2>
+            <div class="d-flex flex-wrap gap-2 small">
+                <a href="/v1" class="badge bg-primary-subtle text-primary-emphasis text-decoration-none px-2 py-1 border">V1 Giriş: /v1</a>
+                <a href="/v2" class="badge bg-info-subtle text-info-emphasis text-decoration-none px-2 py-1 border">V2 Giriş: /v2</a>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Versiyon</th>
+                        <th>Öğrenci</th>
+                        <th>Ort. Görev</th>
+                        <th>Başarı %</th>
+                        <th title="Standart Sapma / Medyan">SD / Med</th>
+                        <th title="Görev 1–4 Öğrenme / Görev 5–6 Karma Değerlendirme">Öğr / Değ</th>
+                        <th>Ort. Deneme</th>
+                        <th>Hata</th>
+                        <th>Süre</th>
+                        <th>Video (sn / Atla)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.VersionGroups)
+                    {
+                        <tr>
+                            <td class="fw-bold">@v.GroupName</td>
+                            <td>@v.StudentCount</td>
+                            <td>@v.AvgCompletedTasks / @Model.TotalTasks</td>
+                            <td><span class="badge bg-primary">%@v.AvgProgressPercent</span></td>
+                            <td class="text-nowrap">@v.StdDevProgressPercent / %@v.MedianProgressPercent</td>
+                            <td class="text-nowrap">%@v.AvgLearningProgressPercent / %@v.AvgTransferProgressPercent</td>
+                            <td>@v.AvgAttempts</td>
+                            <td>@Math.Round(v.AvgSyntaxErrors + v.AvgLogicErrors, 1)</td>
+                            <td>@v.AvgTimeSeconds sn</td>
+                            <td class="text-nowrap">@v.AvgVideoWatchSeconds sn / @v.AvgVideoSkips</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <div class="row g-4 mb-4">
         <div class="col-lg-6">
             <div class="teacher-card p-4 h-100">
@@ -84,7 +129,7 @@
                                 <th>Ort. Görev</th>
                                 <th>Başarı %</th>
                                 <th title="Standart Sapma / Medyan">SD / Med</th>
-                                <th title="Görev 1–8 Öğrenme / Görev 9–10 Transfer">Öğr / Trf</th>
+                                <th title="Görev 1–4 Öğrenme / Görev 5–6 Değerlendirme">Öğr / Değ</th>
                                 <th>Hata</th>
                                 <th>Süre</th>
                             </tr>
@@ -131,7 +176,7 @@
                                 <th>Ort. Görev</th>
                                 <th>Başarı %</th>
                                 <th title="Standart Sapma / Medyan">SD / Med</th>
-                                <th title="Görev 1–8 Öğrenme / Görev 9–10 Transfer">Öğr / Trf</th>
+                                <th title="Görev 1–4 Öğrenme / Görev 5–6 Değerlendirme">Öğr / Değ</th>
                                 <th>Hata</th>
                                 <th>Süre</th>
                             </tr>
@@ -158,7 +203,7 @@
     </div>
 
     <div class="teacher-card p-4 mb-4">
-        <h2 class="h5 fw-bold mb-3">📊 10 Görev Zorluk ve Performans Analizi</h2>
+        <h2 class="h5 fw-bold mb-3">📊 @Model.TotalTasks Görev Zorluk ve Performans Analizi</h2>
         <div class="table-responsive">
             <table class="table table-sm table-hover align-middle small mb-0">
                 <thead class="table-light">
@@ -184,7 +229,7 @@
                             <td>@t.CompletedStudents / @Model.Overall.StudentCount</td>
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <div class="chart-bar-track flex-grow-1" style="min-width: 70px;">
+                                    <div class="chart-bar-track chart-bar-min flex-grow-1">
                                         <div class="chart-bar-fill bg-primary" style="width: @(t.CompletionRatePercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%;"></div>
                                     </div>
                                     <span class="fw-bold">%@t.CompletionRatePercent</span>
@@ -254,7 +299,7 @@
                             <th>Kendisi</th>
                             <th>Kendi Sınıfına Göre</th>
                             <th>Tüm Gruba Göre</th>
-                            <th>10 Görev Isı Haritası</th>
+                            <th>@Model.TotalTasks Görev Isı Haritası</th>
                             <th>Deneme / Hata / İpucu</th>
                             <th>Süre</th>
                             <th class="text-end">İşlem</th>
@@ -269,6 +314,7 @@
                                     <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
                                 </td>
                                 <td>
+                                    <span class="badge @(s.ExperimentVersion == "V2" ? "bg-info text-dark" : "bg-primary") me-1">@s.ExperimentVersion</span>
                                     <span class="badge bg-light text-dark border">@s.GradeSection</span>
                                     <span class="badge bg-light text-secondary border">@s.FieldArea</span>
                                 </td>
@@ -277,13 +323,13 @@
                                     <span class="badge @(s.DeltaVsGradePercent >= 0 ? "bg-success" : "bg-danger")">
                                         @(s.DeltaVsGradePercent >= 0 ? "+" : "")@s.DeltaVsGradePercent%
                                     </span>
-                                    <div class="text-muted" style="font-size: 0.72rem;">Ort: %@s.GradeGroupAvgPercent</div>
+                                    <div class="text-muted stat-micro-note">Ort: %@s.GradeGroupAvgPercent</div>
                                 </td>
                                 <td>
                                     <span class="badge @(s.DeltaVsOverallPercent >= 0 ? "bg-success" : "bg-danger")">
                                         @(s.DeltaVsOverallPercent >= 0 ? "+" : "")@s.DeltaVsOverallPercent%
                                     </span>
-                                    <div class="text-muted" style="font-size: 0.72rem;">Ort: %@s.OverallAvgPercent</div>
+                                    <div class="text-muted stat-micro-note">Ort: %@s.OverallAvgPercent</div>
                                 </td>
                                 <td>
                                     <div class="d-flex gap-1">

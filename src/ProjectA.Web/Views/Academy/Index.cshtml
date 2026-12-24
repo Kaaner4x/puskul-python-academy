@@ -3,7 +3,7 @@
     ViewData["Title"] = "Python Kodlama Akademisi - Püskül";
     ViewData["IsTaskPage"] = true;
 
-    var ch1 = Model.Where(t => t.ChapterId == 1).ToList();
+    var allTasks = Model.ToList();
 
     var nodeThemes = new (string Bg, string Shade)[]
     {
@@ -17,7 +17,7 @@
 
     var biomeSections = new[]
     {
-        new { Id = 1, Key = "crystal", Num = "5–8. Sınıf", ShortNum = "Kodlama Testi", Name = "10 Görevlik Kodlama Sınavı", Icon = "🐍", Tasks = ch1, IsLast = true }
+        new { Id = 1, Key = "crystal", Num = "5–8. Sınıf", ShortNum = "if Karar Testi", Name = "6 Görevlik if Karar Yolculuğu", Icon = "🐍", Tasks = allTasks, IsLast = true }
     }.Where(s => s.Tasks.Any()).ToList();
 }
 
@@ -79,7 +79,7 @@
                             }
                             @if (sec.IsLast)
                             {
-                                <div class="panorama-finale-station" id="finaleStation" title="10 Görevi Tamamla">
+                                <div class="panorama-finale-station" id="finaleStation" title="6 Görevi Tamamla">
                                     <img src="~/img/firca-yuz.svg" alt="Püskül" class="finale-puskul-img" draggable="false" />
                                     <span class="finale-badge">🏆 Final</span>
                                 </div>

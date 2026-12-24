@@ -23,7 +23,7 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT Id, StudentId, TaskId, IsCompleted, AttemptCount, SyntaxErrorCount, LogicErrorCount,
-                   HintCount, TimeSpentSeconds, CompletedAtUtc, UpdatedAtUtc
+                   HintCount, TimeSpentSeconds, VideoWatchSeconds, VideoSkipCount, CompletedAtUtc, UpdatedAtUtc
             FROM StudentTaskStats
             WHERE StudentId = $sid
             ORDER BY TaskId ASC;
@@ -41,7 +41,7 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT s.Id, s.StudentId, s.TaskId, s.IsCompleted, s.AttemptCount, s.SyntaxErrorCount,
-                   s.LogicErrorCount, s.HintCount, s.TimeSpentSeconds, s.CompletedAtUtc, s.UpdatedAtUtc
+                   s.LogicErrorCount, s.HintCount, s.TimeSpentSeconds, s.VideoWatchSeconds, s.VideoSkipCount, s.CompletedAtUtc, s.UpdatedAtUtc
             FROM StudentTaskStats s
             INNER JOIN Students st ON st.Id = s.StudentId
             WHERE st.ClassroomId = $cid
@@ -60,7 +60,7 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT Id, StudentId, TaskId, IsCompleted, AttemptCount, SyntaxErrorCount, LogicErrorCount,
-                   HintCount, TimeSpentSeconds, CompletedAtUtc, UpdatedAtUtc
+                   HintCount, TimeSpentSeconds, VideoWatchSeconds, VideoSkipCount, CompletedAtUtc, UpdatedAtUtc
             FROM StudentTaskStats
             ORDER BY StudentId ASC, TaskId ASC;
             """;
@@ -78,16 +78,18 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         int logicErrorDelta,
         int hintDelta,
         int timeDeltaSeconds,
-        DateTime utcNow)
+        DateTime utcNow,
+        int videoWatchDeltaSeconds = 0,
+        int videoSkipDelta = 0)
     {
         using var conn = _factory.CreateConnection();
         using var cmd = conn.CreateCommand();
         string nowIso = utcNow.ToString("O", CultureInfo.InvariantCulture);
         cmd.CommandText = """
             INSERT INTO StudentTaskStats
-                (StudentId, TaskId, IsCompleted, AttemptCount, SyntaxErrorCount, LogicErrorCount, HintCount, TimeSpentSeconds, CompletedAtUtc, UpdatedAtUtc)
+                (StudentId, TaskId, IsCompleted, AttemptCount, SyntaxErrorCount, LogicErrorCount, HintCount, TimeSpentSeconds, VideoWatchSeconds, VideoSkipCount, CompletedAtUtc, UpdatedAtUtc)
             VALUES
-                ($sid, $tid, $done, $att, $syn, $log, $hint, $sec, $compAt, $now)
+                ($sid, $tid, $done, $att, $syn, $log, $hint, $sec, $vWatch, $vSkip, $compAt, $now)
             ON CONFLICT(StudentId, TaskId) DO UPDATE SET
                 IsCompleted = CASE WHEN StudentTaskStats.IsCompleted = 1 OR excluded.IsCompleted = 1 THEN 1 ELSE 0 END,
                 AttemptCount = StudentTaskStats.AttemptCount + excluded.AttemptCount,
@@ -95,6 +97,8 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
                 LogicErrorCount = StudentTaskStats.LogicErrorCount + excluded.LogicErrorCount,
                 HintCount = StudentTaskStats.HintCount + excluded.HintCount,
                 TimeSpentSeconds = StudentTaskStats.TimeSpentSeconds + excluded.TimeSpentSeconds,
+                VideoWatchSeconds = StudentTaskStats.VideoWatchSeconds + excluded.VideoWatchSeconds,
+                VideoSkipCount = StudentTaskStats.VideoSkipCount + excluded.VideoSkipCount,
                 CompletedAtUtc = COALESCE(StudentTaskStats.CompletedAtUtc, excluded.CompletedAtUtc),
                 UpdatedAtUtc = excluded.UpdatedAtUtc;
             UPDATE Students SET LastActiveAtUtc = $now WHERE Id = $sid;
@@ -107,6 +111,8 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         cmd.Parameters.AddWithValue("$log", Math.Max(0, logicErrorDelta));
         cmd.Parameters.AddWithValue("$hint", Math.Max(0, hintDelta));
         cmd.Parameters.AddWithValue("$sec", Math.Clamp(timeDeltaSeconds, 0, 3600));
+        cmd.Parameters.AddWithValue("$vWatch", Math.Clamp(videoWatchDeltaSeconds, 0, 3600));
+        cmd.Parameters.AddWithValue("$vSkip", Math.Max(0, videoSkipDelta));
         cmd.Parameters.AddWithValue("$compAt", isCompleted ? nowIso : DBNull.Value);
         cmd.Parameters.AddWithValue("$now", nowIso);
         cmd.ExecuteNonQuery();
@@ -132,7 +138,9 @@ public sealed class SqliteStudentProgressRepository : IStudentProgressRepository
         LogicErrorCount = r.GetInt32(6),
         HintCount = r.GetInt32(7),
         TimeSpentSeconds = r.GetInt32(8),
-        CompletedAtUtc = r.IsDBNull(9) ? null : DateTime.Parse(r.GetString(9), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-        UpdatedAtUtc = DateTime.Parse(r.GetString(10), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+        VideoWatchSeconds = r.GetInt32(9),
+        VideoSkipCount = r.GetInt32(10),
+        CompletedAtUtc = r.IsDBNull(11) ? null : DateTime.Parse(r.GetString(11), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+        UpdatedAtUtc = DateTime.Parse(r.GetString(12), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
     };
 }

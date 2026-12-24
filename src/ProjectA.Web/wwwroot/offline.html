@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#4F46E5" />
+    <meta name="theme-color" content="#6A3A9A" />
     <title>Çevrimdışı - Püskül</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -15,18 +15,18 @@
             justify-content: center;
             padding: 1.5rem;
             font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at 50% 30%, #EEF2FF 0%, #E0E7FF 45%, #F8FAFC 100%);
-            color: #1E1B4B;
+            background: #F4F2F8;
+            color: #241A32;
         }
         .offline-card {
             background: #FFFFFF;
-            border: 3px solid #E0E7FF;
-            border-radius: 2rem;
+            border: 2px solid #B8B0C8;
+            border-radius: 12px;
             padding: 2.25rem 1.75rem;
             max-width: 420px;
             width: 100%;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(79, 70, 229, 0.16);
+            box-shadow: 0 4px 0 #B8B0C8;
         }
         .offline-icon {
             width: 112px;
@@ -38,7 +38,7 @@
         h1 {
             font-size: 1.75rem;
             font-weight: 800;
-            color: #4F46E5;
+            color: #6A3A9A;
             margin-bottom: 0.6rem;
         }
         p {
@@ -67,9 +67,9 @@
             border: none;
         }
         .btn-primary {
-            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            background: #6A3A9A;
             color: #FFFFFF;
-            box-shadow: 0 4px 0 #3730A3;
+            box-shadow: 0 3px 0 #4E2776;
         }
         .btn-secondary {
             background: #F1F5F9;
@@ -84,7 +84,7 @@
         <h1>İnternet Bağlantısı Yok</h1>
         <p>Şu an çevrimdışısın ama merak etme! Bağlantın geri geldiğinde maceraya kaldığın yerden devam edebilirsin.</p>
         <div class="actions">
-            <button type="button" class="btn btn-primary" onclick="location.reload()">Tekrar Dene</button>
+            <a href="/Akademi" class="btn btn-primary">Tekrar Dene</a>
             <a href="/" class="btn btn-secondary">Ana Sayfa</a>
         </div>
     </main>

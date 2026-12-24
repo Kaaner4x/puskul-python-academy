@@ -32,10 +32,10 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         using var factory = new PuskulWebApplicationFactory();
         using var client = factory.CreateHttpsClient(allowAutoRedirect: false);
 
-        using var task1Resp = await client.GetAsync("/Akademi/Gorev/ilk-karar");
+        using var task1Resp = await client.GetAsync("/Akademi/Gorev/sadece-if");
         Assert.Equal(HttpStatusCode.OK, task1Resp.StatusCode);
 
-        using var task2Locked = await client.GetAsync("/Akademi/Gorev/karsilastirmalar");
+        using var task2Locked = await client.GetAsync("/Akademi/Gorev/if-else");
         Assert.Equal(HttpStatusCode.Redirect, task2Locked.StatusCode);
         Assert.Equal("/Academy", task2Locked.Headers.Location?.OriginalString);
 
@@ -47,11 +47,11 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         using var complete1Resp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId = 1 });
         Assert.Equal(HttpStatusCode.OK, complete1Resp.StatusCode);
 
-        using var task2Unlocked = await client.GetAsync("/Akademi/Gorev/karsilastirmalar");
+        using var task2Unlocked = await client.GetAsync("/Akademi/Gorev/if-else");
         Assert.Equal(HttpStatusCode.OK, task2Unlocked.StatusCode);
 
         // Task 3 must still remain locked
-        using var task3Locked = await client.GetAsync("/Akademi/Gorev/uclu-yol-ayrimi");
+        using var task3Locked = await client.GetAsync("/Akademi/Gorev/if-elif-else");
         Assert.Equal(HttpStatusCode.Redirect, task3Locked.StatusCode);
     }
 
@@ -81,7 +81,7 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         Assert.Equal("Zeynep Kaya", stateDoc.RootElement.GetProperty("fullName").GetString());
 
         // Task 2 is locked for newly joined student
-        using var task2Locked = await client.GetAsync("/Akademi/Gorev/karsilastirmalar");
+        using var task2Locked = await client.GetAsync("/Akademi/Gorev/if-else");
         Assert.Equal(HttpStatusCode.Redirect, task2Locked.StatusCode);
 
         // Record task 1 completion telemetry
@@ -96,8 +96,59 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         Assert.True(telDoc.RootElement.GetProperty("recorded").GetBoolean());
 
         // Now Task 2 is unlocked on the server
-        using var task2Unlocked = await client.GetAsync("/Akademi/Gorev/karsilastirmalar");
+        using var task2Unlocked = await client.GetAsync("/Akademi/Gorev/if-else");
         Assert.Equal(HttpStatusCode.OK, task2Unlocked.StatusCode);
+    }
+
+    [Fact]
+    public async Task VersionRoutes_V1AndV2_PersistStudentVersionAndRenderAppropriateLessonVideo()
+    {
+        using var factory = new PuskulWebApplicationFactory();
+
+        // V1: segmented video per task (auto-opens on Task 1 and Task 2)
+        using var clientV1 = factory.CreateHttpsClient(allowAutoRedirect: false);
+        string v1Token = await AntiforgeryTestHelper.FetchVerificationTokenAsync(clientV1, "/v1");
+        using var joinV1 = await clientV1.PostAsync("/Katil", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = v1Token,
+            ["fullName"] = "Ali V1",
+            ["gradeSection"] = "5. Sınıf",
+            ["fieldArea"] = "Genel Yetenek",
+            ["experimentVersion"] = "V1"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, joinV1.StatusCode);
+
+        using var v1State = await clientV1.GetAsync("/api/student/state");
+        using var v1Doc = JsonDocument.Parse(await v1State.Content.ReadAsStringAsync());
+        Assert.Equal("V1", v1Doc.RootElement.GetProperty("experimentVersion").GetString());
+        Assert.Equal(6, v1Doc.RootElement.GetProperty("totalTasks").GetInt32());
+
+        using var v1Task1 = await clientV1.GetAsync("/Akademi/Gorev/sadece-if");
+        string v1Html = await v1Task1.Content.ReadAsStringAsync();
+        Assert.Contains("data-video-key=\"v1-task-1\"", v1Html);
+        Assert.Contains("data-video-auto-open=\"true\"", v1Html);
+
+        // V2: single combined video (auto-opens on Task 1, replayable on Task 2)
+        using var clientV2 = factory.CreateHttpsClient(allowAutoRedirect: false);
+        string v2Token = await AntiforgeryTestHelper.FetchVerificationTokenAsync(clientV2, "/v2");
+        using var joinV2 = await clientV2.PostAsync("/Katil", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = v2Token,
+            ["fullName"] = "Ayse V2",
+            ["gradeSection"] = "5. Sınıf",
+            ["fieldArea"] = "Genel Yetenek",
+            ["experimentVersion"] = "V2"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, joinV2.StatusCode);
+
+        using var v2State = await clientV2.GetAsync("/api/student/state");
+        using var v2Doc = JsonDocument.Parse(await v2State.Content.ReadAsStringAsync());
+        Assert.Equal("V2", v2Doc.RootElement.GetProperty("experimentVersion").GetString());
+
+        using var v2Task1 = await clientV2.GetAsync("/Akademi/Gorev/sadece-if");
+        string v2Html = await v2Task1.Content.ReadAsStringAsync();
+        Assert.Contains("data-video-key=\"v2-combined\"", v2Html);
+        Assert.Contains("data-video-auto-open=\"true\"", v2Html);
     }
 
     [Fact]

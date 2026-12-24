@@ -43,20 +43,29 @@ public sealed partial class StudentSessionService : IStudentSessionService
         _tasks = tasks;
     }
 
-    private int GetTotalTaskCount() => _tasks?.GetTotalTaskCount() ?? 10;
+    private int GetTotalTaskCount() => _tasks?.GetTotalTaskCount() ?? 6;
+
+    public static string NormalizeExperimentVersion(string? rawVersion)
+    {
+        if (string.IsNullOrWhiteSpace(rawVersion)) return "V1";
+        string cleaned = rawVersion.Trim().ToUpperInvariant();
+        return cleaned is "V2" or "2" ? "V2" : "V1";
+    }
 
     public ServiceResult<StudentJoinResultDto> StartResearchSession(
         string? fullName,
         string gradeSection,
         string fieldArea,
         string? customGrade = null,
-        string? customFieldArea = null)
+        string? customFieldArea = null,
+        string? experimentVersion = null)
     {
         fullName = (fullName ?? string.Empty).Trim();
         gradeSection = (gradeSection ?? string.Empty).Trim();
         fieldArea = (fieldArea ?? string.Empty).Trim();
         customGrade = (customGrade ?? string.Empty).Trim();
         customFieldArea = (customFieldArea ?? string.Empty).Trim();
+        string normalizedVersion = NormalizeExperimentVersion(experimentVersion);
 
         string? normalizedGrade = ResolveGradeSelection(gradeSection, customGrade);
         if (normalizedGrade == null)
@@ -95,6 +104,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
                     FullName = fullName,
                     GradeSection = normalizedGrade,
                     FieldArea = normalizedField,
+                    ExperimentVersion = normalizedVersion,
                     PinHash = string.Empty,
                     CreatedAtUtc = now,
                     LastActiveAtUtc = now
@@ -110,6 +120,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
                 FullName = anonName,
                 GradeSection = normalizedGrade,
                 FieldArea = normalizedField,
+                ExperimentVersion = normalizedVersion,
                 PinHash = string.Empty,
                 CreatedAtUtc = now,
                 LastActiveAtUtc = now
@@ -255,11 +266,17 @@ public sealed partial class StudentSessionService : IStudentSessionService
         if (classroom == null || !classroom.IsActive) return false;
 
         var now = DateTime.UtcNow;
+        bool isVideoWatch = string.Equals(telemetry.EventType, "video_watch", StringComparison.OrdinalIgnoreCase);
+        bool isVideoSkip = string.Equals(telemetry.EventType, "video_skip", StringComparison.OrdinalIgnoreCase);
         bool isCompleted = string.Equals(telemetry.EventType, "complete", StringComparison.OrdinalIgnoreCase);
         int syntaxErr = string.Equals(telemetry.EventType, "syntax_error", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         int logicErr = string.Equals(telemetry.EventType, "logic_error", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         int hint = string.Equals(telemetry.EventType, "hint", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
         int attempt = (isCompleted || syntaxErr > 0 || logicErr > 0 || string.Equals(telemetry.EventType, "attempt", StringComparison.OrdinalIgnoreCase)) ? 1 : 0;
+        int clampedSec = Math.Clamp(telemetry.ElapsedSeconds, 0, 1800);
+        int taskSec = (isVideoWatch || isVideoSkip) ? 0 : clampedSec;
+        int videoSec = (isVideoWatch || isVideoSkip) ? clampedSec : 0;
+        int videoSkip = isVideoSkip ? 1 : 0;
 
         _progress.RecordEvent(
             studentId,
@@ -269,8 +286,10 @@ public sealed partial class StudentSessionService : IStudentSessionService
             syntaxErr,
             logicErr,
             hint,
-            Math.Clamp(telemetry.ElapsedSeconds, 0, 1800),
-            now);
+            taskSec,
+            now,
+            videoSec,
+            videoSkip);
 
         return true;
     }
@@ -327,6 +346,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
         FullName = student.FullName,
         GradeSection = student.GradeSection,
         FieldArea = student.FieldArea,
+        ExperimentVersion = string.IsNullOrWhiteSpace(student.ExperimentVersion) ? "V1" : student.ExperimentVersion,
         MaxUnlockedChapter = classroom.MaxUnlockedChapter,
         CompletedTaskIds = completedIds,
         IsReturningStudent = isReturning,

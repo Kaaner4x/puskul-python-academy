@@ -20,7 +20,7 @@ const REPO_CS_PATH = path.join(ROOT, 'src', 'ProjectA.Data', 'Repositories', 'In
 const GUIDE_JS_PATH = path.join(PY_DIR, 'python-puskul-guide.js');
 const CONTROLLER_JS_PATH = path.join(PY_DIR, 'python-academy-controller.js');
 const SLOT_EDITOR_PATH = path.join(PY_DIR, 'python-slot-editor.js');
-const PARSONS_EDITOR_PATH = path.join(PY_DIR, 'python-parsons-editor.js');
+const LESSON_VIDEO_JS_PATH = path.join(PY_DIR, 'lesson-video-player.js');
 const TASK_CSHTML_PATH = path.join(ROOT, 'src', 'ProjectA.Web', 'Views', 'Academy', 'Task.cshtml');
 const CATALOG_MD_PATH = path.join(ROOT, 'docs', 'ORNEK_SORULAR.md');
 
@@ -142,43 +142,48 @@ async function main() {
     const repoTasks = parseRepoTasks(fs.readFileSync(REPO_CS_PATH, 'utf8'));
 
     // 1. Structural & Mode Coverage
-    await check('All 10 tasks exist (1..10), scene === "pathfork", all predict mode with stages, Tasks 9-10 glossaryLockedOff', () => {
-        for (let id = 1; id <= 10; id++) {
+    await check('All 6 tasks exist (1..6), scene === "pathfork", all predict mode with 1 stage each, Tasks 5-6 glossaryLockedOff', () => {
+        for (let id = 1; id <= 6; id++) {
             const lvl = PYTHON_CH1_LEVELS[id];
             assert(lvl, `Missing PYTHON_CH1_LEVELS[${id}]`);
             assert.equal(lvl.scene, 'pathfork', `Task ${id} scene must be 'pathfork'`);
             assert.equal(lvl.mode, 'predict', `Task ${id} mode must be 'predict'`);
-            assert(Array.isArray(lvl.stages) && lvl.stages.length >= 2, `Task ${id} must have >= 2 predict stages`);
+            assert(Array.isArray(lvl.stages) && lvl.stages.length === 1, `Task ${id} must have exactly 1 stage`);
         }
-        assert.equal(PYTHON_CH1_LEVELS[9].glossaryLockedOff, true, 'Task 9 must have glossaryLockedOff: true');
-        assert.equal(PYTHON_CH1_LEVELS[10].glossaryLockedOff, true, 'Task 10 must have glossaryLockedOff: true');
+        assert.equal(PYTHON_CH1_LEVELS[5].glossaryLockedOff, true, 'Task 5 must have glossaryLockedOff: true');
+        assert.equal(PYTHON_CH1_LEVELS[6].glossaryLockedOff, true, 'Task 6 must have glossaryLockedOff: true');
     });
 
-    // 2. Set-wide Python Construct & Comparison Operator Coverage
-    await check('Set-wide coverage of if, elif, else, for, and comparisons (>, <, ==, !=, >=, <=)', () => {
+    // 2. Set-wide Python Construct & Equal Comparison Operator Coverage (if-only curriculum)
+    await check('Set-wide coverage of if, elif, else, equal usage of (>, <, ==, !=, >=, <=), and zero for loops', () => {
         const allCode = [];
-        for (let id = 1; id <= 10; id++) {
+        for (let id = 1; id <= 6; id++) {
             collectLevelStrings(PYTHON_CH1_LEVELS[id]).forEach((x) => allCode.push(x.text));
         }
         const joined = allCode.join('\n');
-        for (const kw of [/\bif\b/, /\belif\b/, /\belse\b/, /\bfor\s+i\s+in\s+range\(/]) {
+        for (const kw of [/\bif\b/, /\belif\b/, /\belse\b/]) {
             assert(kw.test(joined), `Curriculum missing construct ${kw}`);
         }
-        for (const op of ['>', '<', '==', '!=', '>=', '<=']) {
-            assert(joined.includes(op), `Curriculum missing comparison operator '${op}'`);
+        assert(!/\bfor\s+/.test(joined), 'if-only curriculum must not contain for loops');
+        const opCounts = { '>': 0, '<': 0, '==': 0, '!=': 0, '>=': 0, '<=': 0 };
+        for (const m of joined.matchAll(/(>=|<=|==|!=|>|<)/g)) {
+            opCounts[m[1]]++;
+        }
+        for (const [op, count] of Object.entries(opCounts)) {
+            assert.equal(count, 2, `Expected operator '${op}' exactly 2 times for balanced coverage, got ${count}`);
         }
     });
 
-    // 3. Zero and / or / assignment across all 10 tasks + InMemoryPythonTaskRepository
-    await check('Zero and, or, assignment (=, +=, -=, *=, /=, :=) in all 10 tasks & repository', () => {
-        for (let id = 1; id <= 10; id++) {
+    // 3. Zero and / or / assignment across all 6 tasks + InMemoryPythonTaskRepository
+    await check('Zero and, or, assignment (=, +=, -=, *=, /=, :=) in all 6 tasks & repository', () => {
+        for (let id = 1; id <= 6; id++) {
             const items = collectLevelStrings(PYTHON_CH1_LEVELS[id]);
             assert(items.length > 0, `Task ${id} produced no inspectable strings`);
             for (const item of items) {
                 assertCleanPythonText(item.text, `Task ${id} (${item.ctx})`);
             }
         }
-        assert.equal(repoTasks.length, 10, `Expected 10 tasks in InMemoryPythonTaskRepository, got ${repoTasks.length}`);
+        assert.equal(repoTasks.length, 6, `Expected 6 tasks in InMemoryPythonTaskRepository, got ${repoTasks.length}`);
         for (const t of repoTasks) {
             assertCleanPythonText(t.title, `Repo Task ${t.id} Title`);
             assertCleanPythonText(t.concept, `Repo Task ${t.id} Concept`);
@@ -196,7 +201,7 @@ async function main() {
 
     // 5. Non-empty Turkish Instruction & Zero-Typing UI
     await check('Every task has non-empty Turkish Instruction; Task.cshtml renders @Model.Instruction; zero text inputs in editors', () => {
-        for (let id = 1; id <= 10; id++) {
+        for (let id = 1; id <= 6; id++) {
             const t = repoTasks.find((x) => x.id === id);
             assert(t, `Repo missing Task ${id}`);
             assert(t.instruction && t.instruction.trim().length >= 15, `Repo Task ${id} Instruction too short or empty`);
@@ -209,7 +214,7 @@ async function main() {
         for (const [label, filePath] of [
             ['Task.cshtml', TASK_CSHTML_PATH],
             ['python-slot-editor.js', SLOT_EDITOR_PATH],
-            ['python-parsons-editor.js', PARSONS_EDITOR_PATH]
+            ['lesson-video-player.js', LESSON_VIDEO_JS_PATH]
         ]) {
             const src = fs.readFileSync(filePath, 'utf8');
             assert(!/<input\b/i.test(src) && !/createElement\(['"]input['"]\)/i.test(src), `${label} must not contain <input>`);
@@ -217,8 +222,8 @@ async function main() {
         }
     });
 
-    // 6. Positive execution tests for ALL 10 tasks (all stages!)
-    for (let id = 1; id <= 10; id++) {
+    // 6. Positive execution tests for ALL 6 tasks (all stages!)
+    for (let id = 1; id <= 6; id++) {
         const level = PYTHON_CH1_LEVELS[id];
         await check(`Positive execution: Task ${id} (${level.mode}) expected solution wins all stages`, async () => {
             if (level.mode === 'fill' || level.mode === 'debug') {
@@ -297,8 +302,8 @@ async function main() {
         assert.equal(parseBooleanCondition('5 > 2 or 3 > 1'), null, 'parseBooleanCondition must reject or');
     });
 
-    await check('Negative guardrails: wrong branch predictions fail matchesPrediction across all 10 tasks', async () => {
-        for (let id = 1; id <= 10; id++) {
+    await check('Negative guardrails: wrong branch predictions fail matchesPrediction across all 6 tasks', async () => {
+        for (let id = 1; id <= 6; id++) {
             const lvl = PYTHON_CH1_LEVELS[id];
             for (let si = 0; si < lvl.stages.length; si++) {
                 const st = lvl.stages[si];
@@ -442,6 +447,7 @@ async function main() {
             'path-fork-engine.js',
             'python-ast-runner.js',
             'python-slot-editor.js',
+            'python-academy-ui.js',
             'python-academy-controller.js'
         ]) {
             vm.runInContext(fs.readFileSync(path.join(PY_DIR, fileName), 'utf8'), sandbox, { filename: fileName });
@@ -461,15 +467,15 @@ async function main() {
     });
 
     // 9. Catalog check: docs/ORNEK_SORULAR.md
-    await check('docs/ORNEK_SORULAR.md exists, lists all 10 questions, and fenced Python blocks satisfy R1-R2', () => {
+    await check('docs/ORNEK_SORULAR.md exists, lists all 6 questions, and fenced Python blocks satisfy R1-R2', () => {
         assert(fs.existsSync(CATALOG_MD_PATH), `Missing ${CATALOG_MD_PATH}`);
         const md = fs.readFileSync(CATALOG_MD_PATH, 'utf8');
-        for (let id = 1; id <= 10; id++) {
+        for (let id = 1; id <= 6; id++) {
             const t = repoTasks.find((x) => x.id === id);
             assert(md.includes(t.title), `docs/ORNEK_SORULAR.md missing Task ${id} title '${t.title}'`);
         }
         const blocks = [...md.matchAll(/```python\s*\r?\n([\s\S]*?)```/g)].map((m) => m[1]);
-        assert(blocks.length >= 10, `Expected at least 10 fenced python blocks in ORNEK_SORULAR.md, found ${blocks.length}`);
+        assert(blocks.length >= 6, `Expected at least 6 fenced python blocks in ORNEK_SORULAR.md, found ${blocks.length}`);
         blocks.forEach((code, idx) => {
             assertCleanPythonText(code, `ORNEK_SORULAR.md python block #${idx + 1}`);
         });
@@ -669,6 +675,175 @@ async function main() {
         guide.close(true);
         assert(eng.predictMode === true, 'PuskulGuide.close(true) must preserve world.predictMode === true');
         assert(eng.getPrediction() === null, 'PuskulGuide.close(true) must clear demo prediction for student');
+    });
+
+    // 13. LessonVideoPlayer: V1/V2 auto-open, skip/Escape close, sessionStorage tracking, YouTube iframe cleanup
+    await check('LessonVideoPlayer: auto-opens once per session, skips cleanly, and clears YouTube iframe src on close', () => {
+        const videoSrc = fs.readFileSync(LESSON_VIDEO_JS_PATH, 'utf8');
+        const makeMockEl = (id, initClasses = [], dataset = {}) => {
+            const cls = new Set(initClasses);
+            const attrs = {};
+            const listeners = {};
+            return {
+                id,
+                dataset,
+                classList: {
+                    add: (...c) => c.forEach((x) => cls.add(x)),
+                    remove: (...c) => c.forEach((x) => cls.delete(x)),
+                    contains: (c) => cls.has(c)
+                },
+                setAttribute: (k, v) => { attrs[k] = String(v); },
+                getAttribute: (k) => attrs[k] ?? null,
+                addEventListener: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
+                trigger: (ev, arg = {}) => (listeners[ev] || []).forEach((fn) => fn(arg)),
+                focus: () => {}
+            };
+        };
+
+        const modal = makeMockEl('lessonVideoModal', ['d-none'], { videoKey: 'v1-task-1', videoAutoOpen: 'true', videoKind: 'youtube' });
+        const openBtn = makeMockEl('lessonVideoOpenBtn');
+        const closeBtn = makeMockEl('lessonVideoCloseBtn');
+        const skipBtn = makeMockEl('lessonVideoSkipBtn');
+        const iframe = makeMockEl('lessonVideoIframe', [], { embedSrc: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0' });
+        const map = { lessonVideoModal: modal, lessonVideoOpenBtn: openBtn, lessonVideoCloseBtn: closeBtn, lessonVideoSkipBtn: skipBtn, lessonVideoIframe: iframe };
+
+        const store = new Map();
+        const docListeners = {};
+        const sandbox = {
+            document: {
+                readyState: 'complete',
+                getElementById: (id) => map[id] || null,
+                addEventListener: (ev, fn) => { (docListeners[ev] ||= []).push(fn); }
+            },
+            sessionStorage: {
+                getItem: (k) => (store.has(k) ? store.get(k) : null),
+                setItem: (k, v) => store.set(k, String(v))
+            },
+            console
+        };
+        vm.createContext(sandbox);
+        vm.runInContext(videoSrc, sandbox);
+
+        assert(!modal.classList.contains('d-none'), 'Modal must auto-open on first visit');
+        assert.equal(iframe.getAttribute('src'), iframe.dataset.embedSrc, 'YouTube embed src must populate on open');
+
+        skipBtn.trigger('click');
+        assert(modal.classList.contains('d-none'), 'Skip button must close modal');
+        assert.equal(iframe.getAttribute('src'), '', 'Closing modal must clear YouTube iframe src to stop playback');
+        assert.equal(store.get('puskul_video_seen_v1-task-1'), '1', 'Closing modal must mark video seen in sessionStorage');
+
+        openBtn.trigger('click');
+        assert(!modal.classList.contains('d-none'), 'Header replay button must reopen modal');
+        (docListeners.keydown || []).forEach((fn) => fn({ key: 'Escape' }));
+        assert(modal.classList.contains('d-none'), 'Escape key must close open video modal');
+    });
+
+    // 14. Regression: Full PythonAcademyController completion flow opens celebrationModal on ALL 6 tasks
+    await check('Regression: PythonAcademyController completes all 6 tasks and opens celebrationModal without throwing', async () => {
+        for (let taskId = 1; taskId <= 6; taskId++) {
+            const makeEl = (tag, id = null) => {
+                const classes = new Set();
+                const listeners = {};
+                const el = {
+                    tagName: tag.toUpperCase(),
+                    id,
+                    className: '',
+                    style: {},
+                    dataset: id === 'pyAcademyWorkspace' ? { taskId: String(taskId), totalTasks: '6' } : {},
+                    textContent: '',
+                    disabled: false,
+                    children: [],
+                    classList: {
+                        add: (...c) => c.forEach((x) => classes.add(x)),
+                        remove: (...c) => c.forEach((x) => classes.delete(x)),
+                        toggle: (c, force) => {
+                            if (force === undefined) classes.has(c) ? classes.delete(c) : classes.add(c);
+                            else if (force) classes.add(c);
+                            else classes.delete(c);
+                        },
+                        contains: (c) => classes.has(c)
+                    },
+                    setAttribute: () => {},
+                    removeAttribute: () => {},
+                    getAttribute: () => null,
+                    appendChild: (ch) => { el.children.push(ch); return ch; },
+                    addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
+                    querySelector: () => null,
+                    querySelectorAll: () => [],
+                    focus: () => {}
+                };
+                return el;
+            };
+
+            const ids = [
+                'pyAcademyWorkspace', 'pyEditorDrawer', 'pyTaskStatus', 'pyRunBtn', 'pyDrawerRunBtn',
+                'pyStopBtn', 'pyUndoBtn', 'pyClearBtn', 'pyGlossaryBtn', 'pyOpenDrawerBtn',
+                'pyCloseDrawerBtn', 'pyDrawerBackdrop', 'pySlotCountPill', 'pyStageBadge',
+                'pyOpenCountBadge', 'pyGridCanvas', 'pyMiniSceneArea', 'pyCodeEditorArea', 'pyTokenBankArea',
+                'celebrationModal', 'celebrationDesc'
+            ];
+            const byId = Object.fromEntries(ids.map((id) => [id, makeEl('div', id)]));
+            const bankWrap = makeEl('div');
+
+            const doc = {
+                getElementById: (id) => byId[id] || null,
+                querySelector: (sel) => (sel === '.py-bank-wrap' ? bankWrap : null),
+                createElement: (tag) => makeEl(tag),
+                createElementNS: (_ns, tag) => makeEl(tag),
+                addEventListener: () => {},
+                removeEventListener: () => {}
+            };
+
+            const sandbox = {
+                window: null,
+                document: doc,
+                addEventListener: () => {},
+                removeEventListener: () => {},
+                localStorage: { getItem: () => null, setItem: () => {} },
+                fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true }) }),
+                console,
+                setTimeout: (fn) => { fn(); return 1; },
+                clearTimeout: () => {},
+                Promise,
+                Math, Array, Object, Number, String, Boolean, Set, Map, Date, parseInt
+            };
+            sandbox.window = sandbox;
+            vm.createContext(sandbox);
+
+            for (const fileName of [
+                'levels-ch1.js',
+                'path-fork-engine.js',
+                'python-ast-runner.js',
+                'python-slot-editor.js',
+                'python-academy-ui.js',
+                'python-academy-controller.js'
+            ]) {
+                vm.runInContext(fs.readFileSync(path.join(PY_DIR, fileName), 'utf8'), sandbox, { filename: fileName });
+            }
+
+            const ctrl = new sandbox.PythonAcademyController(taskId);
+            ctrl.runner.stepDelayMs = 0;
+            const expected = PYTHON_CH1_LEVELS[taskId].stages[0].expectedBranch;
+            const wrong = PYTHON_CH1_LEVELS[taskId].stages[0].variant.branches.find((b) => b !== expected);
+
+            // Wrong answer must reset Püskül back to the starting point on the map
+            ctrl.world.selectPrediction(wrong);
+            await ctrl.runProgram();
+            assert.equal(ctrl.isCompleted, false, `Task ${taskId} wrong answer must not complete task`);
+            assert.equal(ctrl.world.step, 0, `Task ${taskId} wrong answer must reset Püskül step to 0`);
+            assert.equal(ctrl.world.chosenBranch, null, `Task ${taskId} wrong answer must return Püskül to start junction`);
+            assert.equal(ctrl.world.getPrediction(), null, `Task ${taskId} wrong answer must clear wrong prediction`);
+
+            ctrl.world.selectPrediction(expected);
+            await ctrl.runProgram();
+
+            assert.equal(ctrl.isCompleted, true, `Task ${taskId} must mark ctrl.isCompleted === true`);
+            assert.equal(byId.celebrationModal.style.display, 'flex', `Task ${taskId} must open #celebrationModal`);
+            assert(byId.celebrationDesc.textContent.length > 10, `Task ${taskId} must populate #celebrationDesc`);
+            if (taskId === 6) {
+                assert(byId.celebrationDesc.textContent.includes('Final Karnesi'), 'Task 6 must display Final Karnesi text');
+            }
+        }
     });
 
     console.log('========================================');

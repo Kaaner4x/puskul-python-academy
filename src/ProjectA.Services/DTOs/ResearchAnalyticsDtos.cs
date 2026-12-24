@@ -15,6 +15,8 @@ public sealed class GroupComparisonDto
     public double AvgLogicErrors { get; init; }
     public double AvgHints { get; init; }
     public double AvgTimeSeconds { get; init; }
+    public double AvgVideoWatchSeconds { get; init; }
+    public double AvgVideoSkips { get; init; }
 }
 
 public sealed class ResearchTaskMetricDto
@@ -28,6 +30,8 @@ public sealed class ResearchTaskMetricDto
     public double AvgErrors { get; init; }
     public double AvgHints { get; init; }
     public double AvgTimeSeconds { get; init; }
+    public double AvgVideoWatchSeconds { get; init; }
+    public double AvgVideoSkips { get; init; }
 }
 
 public sealed class StudentComparativeSummaryDto
@@ -37,8 +41,9 @@ public sealed class StudentComparativeSummaryDto
     public string FullName { get; init; } = string.Empty;
     public string GradeSection { get; init; } = string.Empty;
     public string FieldArea { get; init; } = string.Empty;
+    public string ExperimentVersion { get; init; } = "V1";
     public int CompletedCount { get; init; }
-    public int TotalTasks { get; init; } = 10;
+    public int TotalTasks { get; init; } = 6;
     public double ProgressPercent { get; init; }
     public double LearningProgressPercent { get; init; }
     public double TransferProgressPercent { get; init; }
@@ -47,6 +52,8 @@ public sealed class StudentComparativeSummaryDto
     public int TotalLogicErrors { get; init; }
     public int TotalHints { get; init; }
     public int TotalTimeSeconds { get; init; }
+    public int TotalVideoWatchSeconds { get; init; }
+    public int TotalVideoSkips { get; init; }
     public bool IsOnlineNow { get; init; }
     public DateTime LastActiveAtUtc { get; init; }
     public double GradeGroupAvgPercent { get; init; }
@@ -86,9 +93,10 @@ public sealed class StudentComparativeDetailDto
 
 public sealed class ResearchDashboardDto
 {
-    public int TotalTasks { get; init; } = 10;
+    public int TotalTasks { get; init; } = 6;
     public GroupComparisonDto Overall { get; init; } = new();
     public int OnlineStudentCount { get; init; }
+    public IReadOnlyList<GroupComparisonDto> VersionGroups { get; init; } = Array.Empty<GroupComparisonDto>();
     public IReadOnlyList<GroupComparisonDto> GradeGroups { get; init; } = Array.Empty<GroupComparisonDto>();
     public IReadOnlyList<GroupComparisonDto> FieldGroups { get; init; } = Array.Empty<GroupComparisonDto>();
     public IReadOnlyList<ResearchTaskMetricDto> TaskMetrics { get; init; } = Array.Empty<ResearchTaskMetricDto>();

@@ -222,62 +222,7 @@
             }
 
             this._onKeyDown = (e) => {
-                const modal = document.getElementById('celebrationModal');
-                const isModalOpen = modal && modal.style.display === 'flex';
-                if (isModalOpen) {
-                    if (e.key === 'Escape') {
-                        modal.style.display = 'none';
-                        return;
-                    }
-                    if (e.key === 'Tab') {
-                        const focusables = modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
-                        if (focusables.length > 0) {
-                            const first = focusables[0];
-                            const last = focusables[focusables.length - 1];
-                            if (e.shiftKey && document.activeElement === first) {
-                                e.preventDefault();
-                                last.focus();
-                            } else if (!e.shiftKey && document.activeElement === last) {
-                                e.preventDefault();
-                                first.focus();
-                            }
-                        }
-                        return;
-                    }
-                }
-                if (e.key === 'Escape' && this.workspaceRoot?.classList.contains('is-drawer-open')) {
-                    this._setDrawerOpen(false);
-                    return;
-                }
-                if (!isModalOpen && this.mode === 'predict' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
-                    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-                    const key = (e.key || '').toUpperCase();
-                    const doors = (this.world && Array.isArray(this.world.doors)) ? this.world.doors : [];
-                    if (doors.length > 0) {
-                        const numIdx = /^[1-6]$/.test(key) ? parseInt(key, 10) - 1 : -1;
-                        const matchDoor = numIdx >= 0 ? doors[numIdx] : doors.find((d) => d.id.toUpperCase() === key);
-                        if (matchDoor && typeof this.world.selectPrediction === 'function') {
-                            e.preventDefault();
-                            this.world.selectPrediction(matchDoor.id);
-                            return;
-                        }
-                    } else if (this.world && Array.isArray(this.world.branches)) {
-                        const arrowMap = { ARROWLEFT: 'left', ARROWUP: 'straight', ARROWRIGHT: 'right', '1': 'left', '2': 'straight', '3': 'right' };
-                        const mapped = arrowMap[key];
-                        if (mapped && this.world.branches.includes(mapped) && typeof this.world.selectPrediction === 'function') {
-                            e.preventDefault();
-                            this.world.selectPrediction(mapped);
-                            return;
-                        }
-                    }
-                    if (e.key === 'Enter' && tag !== 'button' && tag !== 'a' && this.runBtn && !this.runBtn.disabled) {
-                        if (typeof this.world?.getPrediction === 'function' && this.world.getPrediction()) {
-                            e.preventDefault();
-                            this.runProgram();
-                        }
-                    }
-                }
+                if (window.PythonAcademyUI) window.PythonAcademyUI.handleKeyDown(this, e);
             };
             document.addEventListener('keydown', this._onKeyDown);
 
@@ -297,26 +242,7 @@
         }
 
         _setDrawerOpen(open) {
-            if (!this.workspaceRoot) return;
-            const isMobileDrawer = typeof window !== 'undefined' && window.innerWidth <= 991.98;
-            const shouldLockStage = open && isMobileDrawer;
-            this.workspaceRoot.classList.toggle('is-drawer-open', shouldLockStage);
-            if (this.editorDrawer) {
-                this.editorDrawer.classList.toggle('is-open', shouldLockStage);
-            }
-            if (this.openDrawerBtn) {
-                this.openDrawerBtn.setAttribute('aria-expanded', shouldLockStage ? 'true' : 'false');
-            }
-            const stagePanel = this.workspaceRoot.querySelector('.py-stage-panel');
-            if (stagePanel) {
-                if (shouldLockStage) {
-                    stagePanel.setAttribute('aria-hidden', 'true');
-                    stagePanel.inert = true;
-                } else {
-                    stagePanel.removeAttribute('aria-hidden');
-                    stagePanel.inert = false;
-                }
-            }
+            if (window.PythonAcademyUI) window.PythonAcademyUI.setDrawerOpen(this, open);
         }
 
         _syncBadges() {
@@ -327,20 +253,13 @@
                 if (this.mode === 'predict') {
                     this.slotCountBadge.textContent = '🔮 Tahmin';
                     this.slotCountBadge.classList.add('is-complete');
-                } else if (this.mode === 'parsons') {
-                    this.slotCountBadge.textContent = `🧱 ${total} Satır`;
-                    this.slotCountBadge.classList.add('is-complete');
                 } else {
                     this.slotCountBadge.textContent = `${filled} / ${total} Boşluk`;
                     this.slotCountBadge.classList.toggle('is-complete', filled === total);
                 }
             }
             if (this.openCountBadge) {
-                if (this.mode === 'predict') {
-                    this.openCountBadge.textContent = '🔮';
-                } else {
-                    this.openCountBadge.textContent = `${filled}/${total}`;
-                }
+                this.openCountBadge.textContent = this.mode === 'predict' ? '🔮' : `${filled}/${total}`;
             }
             if (this.stageBadge) {
                 if (this.stages.length > 1) {
@@ -354,55 +273,11 @@
         }
 
         _renderStageStepper(completedThrough = this.stageIndex - 1) {
-            if (!this.stageStepper) return;
-            if (this.stages.length <= 1) {
-                this.stageStepper.classList.add('d-none');
-                return;
-            }
-            this.stageStepper.classList.remove('d-none');
-            this.stageStepper.textContent = '';
-
-            const label = document.createElement('span');
-            label.className = 'py-stage-stepper-label';
-            label.textContent = `Soru ${Math.min(this.stageIndex + 1, this.stages.length)}/${this.stages.length}`;
-            this.stageStepper.appendChild(label);
-
-            for (let i = 0; i < this.stages.length; i++) {
-                if (i > 0) {
-                    const line = document.createElement('span');
-                    line.className = `py-step-connector${i <= completedThrough ? ' is-done' : ''}`;
-                    this.stageStepper.appendChild(line);
-                }
-                const dot = document.createElement('span');
-                const isDone = i <= completedThrough;
-                const isCurrent = i === this.stageIndex && !isDone;
-                dot.className = `py-step-dot${isDone ? ' is-done' : ''}${isCurrent ? ' is-current' : ''}`;
-                dot.textContent = isDone ? '✓' : String(i + 1);
-                this.stageStepper.appendChild(dot);
-            }
+            if (window.PythonAcademyUI) window.PythonAcademyUI.renderStageStepper(this, completedThrough);
         }
 
         _updateStatus(msg, tone = 'neutral', showToast = true) {
-            if (!this.statusEl) return;
-            this.statusEl.textContent = msg;
-            this.statusEl.dataset.tone = tone;
-            if (this.toastTimer) {
-                clearTimeout(this.toastTimer);
-                this.toastTimer = null;
-            }
-            if (showToast && msg) {
-                this.statusEl.classList.remove('d-none');
-                this.statusEl.classList.add('is-toast-visible');
-                if (tone !== 'error') {
-                    this.toastTimer = setTimeout(() => {
-                        this.statusEl.classList.remove('is-toast-visible');
-                        this.statusEl.classList.add('d-none');
-                    }, 3200);
-                }
-            } else {
-                this.statusEl.classList.remove('is-toast-visible');
-                this.statusEl.classList.add('d-none');
-            }
+            if (window.PythonAcademyUI) window.PythonAcademyUI.updateStatus(this, msg, tone, showToast);
         }
 
         _setRunningUI(running) {
@@ -581,6 +456,12 @@
                 this._updateStatus(msg, 'error');
                 if (window.RhythmMixer) window.RhythmMixer.playErrorSoft();
                 if (window.StudentTelemetry) window.StudentTelemetry.sendEvent(this.taskId, 'logic_error', elapsedSec);
+                if (this.stageSnapshot && this.world && typeof this.world.restoreSnapshot === 'function') {
+                    this.world.restoreSnapshot(this.stageSnapshot);
+                }
+                if (this.mode === 'predict' && this.world && typeof this.world.clearPrediction === 'function') {
+                    this.world.clearPrediction();
+                }
                 this.startedAt = Date.now();
                 return;
             }
@@ -646,27 +527,7 @@
             }
 
             this._updateStatus('Harika! Python kodun kusursuz çalıştı!', 'success');
-
-            const desc = document.getElementById('celebrationDesc');
-            if (desc) {
-                if (this.taskId === 10) {
-                    const completedCount = window.AcademyProgress
-                        ? window.AcademyProgress.getProgress().completed.length
-                        : 10;
-                    desc.textContent = `🏆 Final Karnesi: ${completedCount} / 10 görev tamamlandı! Öğrenme (Görev 1–8) ve Transfer Sınavını (Görev 9–10) başarıyla bitirdin!`;
-                } else {
-                    desc.textContent = 'Süpersin! Kodun hatasız çalıştı, bir sonraki bölüme geçebilirsin!';
-                }
-            }
-
-            const modal = document.getElementById('celebrationModal');
-            if (modal) {
-                modal.style.display = 'flex';
-                const focusTarget = modal.querySelector('a, button');
-                if (focusTarget && typeof focusTarget.focus === 'function') {
-                    focusTarget.focus();
-                }
-            }
+            if (window.PythonAcademyUI) window.PythonAcademyUI.showCelebrationModal(this);
         }
 
         destroy() {

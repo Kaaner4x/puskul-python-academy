@@ -94,6 +94,7 @@ public sealed class SqliteConnectionFactory : ISqliteConnectionFactory
                     FullName TEXT NOT NULL,
                     GradeSection TEXT NOT NULL,
                     FieldArea TEXT NOT NULL DEFAULT 'Diğer',
+                    ExperimentVersion TEXT NOT NULL DEFAULT 'V1',
                     PinHash TEXT NOT NULL DEFAULT '',
                     CreatedAtUtc TEXT NOT NULL,
                     LastActiveAtUtc TEXT NOT NULL,
@@ -122,6 +123,8 @@ public sealed class SqliteConnectionFactory : ISqliteConnectionFactory
                     LogicErrorCount INTEGER NOT NULL DEFAULT 0,
                     HintCount INTEGER NOT NULL DEFAULT 0,
                     TimeSpentSeconds INTEGER NOT NULL DEFAULT 0,
+                    VideoWatchSeconds INTEGER NOT NULL DEFAULT 0,
+                    VideoSkipCount INTEGER NOT NULL DEFAULT 0,
                     CompletedAtUtc TEXT NULL,
                     UpdatedAtUtc TEXT NOT NULL,
                     FOREIGN KEY (StudentId) REFERENCES Students(Id) ON DELETE CASCADE,
@@ -135,6 +138,7 @@ public sealed class SqliteConnectionFactory : ISqliteConnectionFactory
             EnsureTeacherColumns(conn);
             EnsureClassroomColumns(conn);
             EnsureStudentColumns(conn);
+            EnsureStudentTaskStatColumns(conn);
             _initialized = true;
         }
     }
@@ -197,6 +201,41 @@ public sealed class SqliteConnectionFactory : ISqliteConnectionFactory
         {
             using var alter = conn.CreateCommand();
             alter.CommandText = "ALTER TABLE Students ADD COLUMN FieldArea TEXT NOT NULL DEFAULT 'Diğer';";
+            alter.ExecuteNonQuery();
+        }
+        if (!existing.Contains("ExperimentVersion"))
+        {
+            using var alter = conn.CreateCommand();
+            alter.CommandText = "ALTER TABLE Students ADD COLUMN ExperimentVersion TEXT NOT NULL DEFAULT 'V1';";
+            alter.ExecuteNonQuery();
+        }
+        using (var idx = conn.CreateCommand())
+        {
+            idx.CommandText = "CREATE INDEX IF NOT EXISTS IX_Students_ExperimentVersion ON Students(ExperimentVersion);";
+            idx.ExecuteNonQuery();
+        }
+    }
+
+    private static void EnsureStudentTaskStatColumns(SqliteConnection conn)
+    {
+        var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var info = conn.CreateCommand())
+        {
+            info.CommandText = "PRAGMA table_info(StudentTaskStats);";
+            using var r = info.ExecuteReader();
+            while (r.Read()) existing.Add(r.GetString(1));
+        }
+
+        if (!existing.Contains("VideoWatchSeconds"))
+        {
+            using var alter = conn.CreateCommand();
+            alter.CommandText = "ALTER TABLE StudentTaskStats ADD COLUMN VideoWatchSeconds INTEGER NOT NULL DEFAULT 0;";
+            alter.ExecuteNonQuery();
+        }
+        if (!existing.Contains("VideoSkipCount"))
+        {
+            using var alter = conn.CreateCommand();
+            alter.CommandText = "ALTER TABLE StudentTaskStats ADD COLUMN VideoSkipCount INTEGER NOT NULL DEFAULT 0;";
             alter.ExecuteNonQuery();
         }
     }

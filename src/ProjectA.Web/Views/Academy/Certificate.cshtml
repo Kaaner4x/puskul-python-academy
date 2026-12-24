@@ -2,7 +2,7 @@
     ViewData["Title"] = "Başarı Sertifikası - Püskül Python Akademi";
     string studentName = ViewData["StudentName"] as string ?? "Python Kaşifi";
     string gradeSection = ViewData["GradeSection"] as string ?? string.Empty;
-    int totalTasks = ViewData["TotalTaskCount"] as int? ?? 10;
+    int totalTasks = ViewData["TotalTaskCount"] as int? ?? 6;
     string completedDate = ViewData["CompletedDate"] as string ?? DateTime.Now.ToString("dd.MM.yyyy");
 }
 
@@ -16,7 +16,7 @@
         <button type="button" class="btn btn-primary rounded-pill fw-bold btn-sm px-4" data-print-trigger>🖨️ Sertifikayı Yazdır / PDF Kaydet</button>
     </div>
 
-    <article class="card border-3 border-primary shadow-sm mx-auto p-4 p-md-5 text-center" style="max-width: 780px; border-radius: 14px;">
+    <article class="card border-3 border-primary shadow-sm mx-auto p-4 p-md-5 text-center certificate-card-box">
         <div class="mb-3">
             <img src="~/img/firca-yuz.svg" alt="Püskül" width="84" height="84" />
         </div>
