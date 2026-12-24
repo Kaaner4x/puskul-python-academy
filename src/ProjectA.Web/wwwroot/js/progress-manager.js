@@ -141,10 +141,7 @@ class ProgressManager {
      */
     static isTaskUnlocked(taskId) {
         const id = parseInt(taskId, 10);
-        if (isNaN(id) || id < 1) return false;
-        if (ProgressManager.isUnlockAllEnabled()) return true;
-        if (id === 1) return true;
-        return ProgressManager.isTaskCompleted(id) || ProgressManager.isTaskCompleted(id - 1);
+        return !isNaN(id) && id >= 1;
     }
 
     static getChapterRange(chapterId) {
@@ -315,10 +312,7 @@ class AcademyProgress {
 
     static isTaskUnlocked(taskId) {
         const id = parseInt(taskId, 10);
-        if (isNaN(id) || id < 1 || id > 10) return false;
-        if (ProgressManager.isUnlockAllEnabled()) return true;
-        if (id === 1) return true;
-        return AcademyProgress.isTaskCompleted(id) || AcademyProgress.isTaskCompleted(id - 1);
+        return !isNaN(id) && id >= 1 && id <= 10;
     }
 
     static getChapterRange(chapterId) {

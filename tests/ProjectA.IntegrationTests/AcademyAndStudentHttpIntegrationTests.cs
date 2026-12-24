@@ -27,7 +27,7 @@ public sealed class AcademyAndStudentHttpIntegrationTests
     }
 
     [Fact]
-    public async Task Academy_GuestSequentialLock_BlocksLockedTask_UnlocksAfterValidCompletion()
+    public async Task Academy_AllTasksUnlocked_AllowsFreeNavigationAndCompletion()
     {
         using var factory = new PuskulWebApplicationFactory();
         using var client = factory.CreateHttpsClient(allowAutoRedirect: false);
@@ -35,24 +35,17 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         using var task1Resp = await client.GetAsync("/Akademi/Gorev/sadece-if");
         Assert.Equal(HttpStatusCode.OK, task1Resp.StatusCode);
 
-        using var task2Locked = await client.GetAsync("/Akademi/Gorev/if-else");
-        Assert.Equal(HttpStatusCode.Redirect, task2Locked.StatusCode);
-        Assert.Equal("/Academy", task2Locked.Headers.Location?.OriginalString);
+        using var task2Resp = await client.GetAsync("/Akademi/Gorev/if-else");
+        Assert.Equal(HttpStatusCode.OK, task2Resp.StatusCode);
 
-        // Skipping ahead via API must be rejected with 403
-        using var skipResp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId = 2 });
-        Assert.Equal(HttpStatusCode.Forbidden, skipResp.StatusCode);
+        using var task6Resp = await client.GetAsync("/Akademi/Gorev/karma-degerlendirme-2");
+        Assert.Equal(HttpStatusCode.OK, task6Resp.StatusCode);
 
-        // Completing task 1 unlocks task 2 via signed cookie
-        using var complete1Resp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId = 1 });
-        Assert.Equal(HttpStatusCode.OK, complete1Resp.StatusCode);
+        using var complete2Resp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId = 2 });
+        Assert.Equal(HttpStatusCode.OK, complete2Resp.StatusCode);
 
-        using var task2Unlocked = await client.GetAsync("/Akademi/Gorev/if-else");
-        Assert.Equal(HttpStatusCode.OK, task2Unlocked.StatusCode);
-
-        // Task 3 must still remain locked
-        using var task3Locked = await client.GetAsync("/Akademi/Gorev/if-else-if-else");
-        Assert.Equal(HttpStatusCode.Redirect, task3Locked.StatusCode);
+        using var invalidTaskResp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId = 99 });
+        Assert.Equal(HttpStatusCode.BadRequest, invalidTaskResp.StatusCode);
     }
 
     [Fact]
@@ -80,9 +73,9 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         Assert.True(stateDoc.RootElement.GetProperty("active").GetBoolean());
         Assert.Equal("Zeynep Kaya", stateDoc.RootElement.GetProperty("fullName").GetString());
 
-        // Task 2 is locked for newly joined student
-        using var task2Locked = await client.GetAsync("/Akademi/Gorev/if-else");
-        Assert.Equal(HttpStatusCode.Redirect, task2Locked.StatusCode);
+        // All tasks are freely unlocked for newly joined student
+        using var task2Open = await client.GetAsync("/Akademi/Gorev/if-else");
+        Assert.Equal(HttpStatusCode.OK, task2Open.StatusCode);
 
         // Record task 1 completion telemetry
         using var telemetryResp = await client.PostAsJsonAsync("/api/telemetry/event", new
@@ -352,24 +345,16 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         using var joinResp = await client.PostAsync("/Katil", joinContent);
         Assert.Equal(HttpStatusCode.Redirect, joinResp.StatusCode);
 
-        // Attempt to forge completion on locked Task 2 and Task 10 before completing Task 1
-        using var lockedTask2Resp = await client.PostAsJsonAsync("/api/telemetry/event", new
-        {
-            taskId = 2,
-            eventType = "complete",
-            elapsedSeconds = 10
-        });
-        Assert.Equal(HttpStatusCode.Forbidden, lockedTask2Resp.StatusCode);
-
-        using var lockedTask10Resp = await client.PostAsJsonAsync("/api/telemetry/event", new
+        // Out-of-range Task 10 is still rejected with 403; valid Task 2 is open and allowed
+        using var outOfRangeTask10Resp = await client.PostAsJsonAsync("/api/telemetry/event", new
         {
             taskId = 10,
             eventType = "complete",
             elapsedSeconds = 10
         });
-        Assert.Equal(HttpStatusCode.Forbidden, lockedTask10Resp.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, outOfRangeTask10Resp.StatusCode);
 
-        // Verify completedTaskIds is still empty
+        // Verify completedTaskIds is still empty after out-of-range attempt
         using var stateResp = await client.GetAsync("/api/student/state");
         Assert.Equal(HttpStatusCode.OK, stateResp.StatusCode);
         using var stateDoc = JsonDocument.Parse(await stateResp.Content.ReadAsStringAsync());

@@ -464,6 +464,44 @@
   max-width: 240px;
 }
 
+.admin-hm-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.admin-hm-cell {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1.5px solid #B8B0C8;
+  background: #F4F2F8;
+  color: #6A5A7A;
+}
+
+.admin-hm-cell.hm-done {
+  background: #ECFDF5;
+  border-color: #0F9D76;
+  color: #065F46;
+}
+
+.admin-hm-cell.hm-struggling {
+  background: #FFF1F5;
+  border-color: #D91E5B;
+  color: #9E1240;
+}
+
+.admin-hm-cell.hm-progress {
+  background: #FEF3C7;
+  border-color: #C25E00;
+  color: #8F4500;
+}
+
 @media (max-width: 767.98px) {
   .admin-search-input {
     max-width: 100%;

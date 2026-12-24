@@ -71,6 +71,80 @@
   font-weight: 800;
   color: #241A32;
   margin: 0;
+  line-height: 1.15;
+}
+
+.py-editor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #E9D5FF;
+  letter-spacing: 0.01em;
+}
+
+.py-stage-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.py-stage-mini-mascot {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.py-stage-micro-hint {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.py-task-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.py-task-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--bg-app);
+  color: var(--text-muted);
+  border: 2px solid var(--card-border);
+}
+
+.py-task-dot.is-current {
+  background: var(--primary);
+  border-color: var(--primary-dark);
+  color: #FFFFFF;
+}
+
+.py-task-dot.is-past {
+  background: #ECFDF5;
+  border-color: var(--success);
+  color: var(--success-dark);
+}
+
+.py-mobile-hint-sep {
+  opacity: 0.45;
+}
+
+.py-mobile-micro-hint {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .py-concept-chip {

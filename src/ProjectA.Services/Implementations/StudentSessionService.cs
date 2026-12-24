@@ -77,7 +77,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
 
         bool isAnonymous = string.IsNullOrWhiteSpace(fullName);
         if (!isAnonymous && !UsernameRegex().IsMatch(fullName))
-            return ServiceResult<StudentJoinResultDto>.Fail("Ad soyad 2–40 karakter olmalı ve yalnızca harf, rakam, boşluk, alt çizgi (_), tire (-) veya nokta (.) içermelidir.");
+            return ServiceResult<StudentJoinResultDto>.Fail("Ad soyad 3–20 karakter olmalı ve yalnızca harf, rakam, boşluk, alt çizgi (_), tire (-) veya nokta (.) içermelidir.");
 
         var classroom = EnsureDefaultResearchClassroom();
         if (classroom == null)
@@ -158,7 +158,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
             return ServiceResult<StudentJoinResultDto>.Fail("Lütfen sınıf kodunu gir.");
 
         if (!UsernameRegex().IsMatch(fullName))
-            return ServiceResult<StudentJoinResultDto>.Fail("Kullanıcı adı 2–40 karakter olmalı ve yalnızca harf, rakam, boşluk, alt çizgi (_), tire (-) veya nokta (.) içermelidir.");
+            return ServiceResult<StudentJoinResultDto>.Fail("Kullanıcı adı 3–20 karakter olmalı ve yalnızca harf, rakam, boşluk, alt çizgi (_), tire (-) veya nokta (.) içermelidir.");
 
         string? normalizedGrade = NormalizeGradeLevel(gradeSection);
         if (normalizedGrade == null)
@@ -226,21 +226,11 @@ public sealed partial class StudentSessionService : IStudentSessionService
     {
         int total = GetTotalTaskCount();
         var student = _students.GetById(studentId);
-        if (student == null) return 1;
+        if (student == null) return total;
 
         var classroom = _classrooms.GetById(student.ClassroomId);
-        if (classroom == null || !classroom.IsActive) return 1;
+        if (classroom == null || !classroom.IsActive) return total;
 
-        var completedIds = _progress.GetByStudentId(studentId)
-            .Where(s => s.IsCompleted)
-            .Select(s => s.TaskId)
-            .ToHashSet();
-
-        for (int id = 1; id <= total; id++)
-        {
-            if (!completedIds.Contains(id))
-                return id;
-        }
         return total;
     }
 
@@ -248,23 +238,10 @@ public sealed partial class StudentSessionService : IStudentSessionService
     {
         if (taskId < 1 || taskId > GetTotalTaskCount()) return false;
         var student = _students.GetById(studentId);
-        if (student == null) return taskId == 1;
+        if (student == null) return true;
 
         var classroom = _classrooms.GetById(student.ClassroomId);
-        if (classroom == null || !classroom.IsActive) return false;
-
-        if (taskId == 1) return true;
-
-        var completedIds = _progress.GetByStudentId(studentId)
-            .Where(s => s.IsCompleted)
-            .Select(s => s.TaskId)
-            .ToHashSet();
-
-        for (int prev = 1; prev < taskId; prev++)
-        {
-            if (!completedIds.Contains(prev)) return false;
-        }
-        return true;
+        return classroom != null && classroom.IsActive;
     }
 
     public bool RecordTelemetry(int studentId, TelemetryEventDto telemetry)
@@ -459,7 +436,7 @@ public sealed partial class StudentSessionService : IStudentSessionService
         return null;
     }
 
-    [GeneratedRegex(@"^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.\-]{2,40}$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.\-]{3,20}$", RegexOptions.CultureInvariant)]
     private static partial Regex UsernameRegex();
 
     [GeneratedRegex(@"^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ _.\-+/]{2,40}$", RegexOptions.CultureInvariant)]

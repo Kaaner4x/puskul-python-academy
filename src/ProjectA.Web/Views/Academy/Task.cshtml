@@ -59,6 +59,7 @@
             <div class="py-panel-head">
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" id="pyCloseDrawerBtn" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold py-mobile-only">🗺️ Harita</button>
+                    <span class="py-editor-label">💻 Kod</span>
                     <span id="pyStageBadge" class="py-slot-pill d-none" aria-live="polite">Soru 1 / 1</span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
@@ -82,14 +83,29 @@
 
         <section class="py-panel-card py-stage-panel" aria-label="Yol Ayrımı Sahnesi">
             <div class="py-panel-head py-stage-head">
-                <h1 class="py-stage-title">@Model.Id</h1>
+                <div class="py-stage-title-group">
+                    <img src="~/img/firca-yuz.svg" alt="" class="py-stage-mini-mascot" aria-hidden="true" />
+                    <div>
+                        <h1 class="py-stage-title">Görev @Model.Id</h1>
+                        <p class="py-stage-micro-hint mb-0">@(Model.Id == 1 ? "Kodu oku, doğru mu yanlış mı seç!" : "Kodu oku, Püskül'ün yolunu seç!")</p>
+                    </div>
+                </div>
+                <div class="py-task-dots" aria-label="Görev ilerlemesi">
+                    @for (int i = 1; i <= totalTaskCount; i++)
+                    {
+                        <span class="py-task-dot @(i == Model.Id ? "is-current" : (i < Model.Id ? "is-past" : ""))" aria-current="@(i == Model.Id ? "step" : null)">@i</span>
+                    }
+                </div>
                 <div id="pyStageStepper" class="py-stage-stepper d-none" aria-live="polite" aria-label="Soru ilerlemesi"></div>
             </div>
 
             <div id="pyTaskStatus" class="py-status-bar d-none" role="status" aria-live="polite"></div>
 
-            <div class="py-mobile-objective py-mobile-only" aria-label="Görev Numarası">
-                <span>@Model.Id</span>
+            <div class="py-mobile-objective py-mobile-only" aria-label="Görev Bilgisi">
+                <img src="~/img/firca-yuz.svg" alt="" class="py-stage-mini-mascot" aria-hidden="true" />
+                <span>Görev @Model.Id</span>
+                <span class="py-mobile-hint-sep">•</span>
+                <span class="py-mobile-micro-hint">@(Model.Id == 1 ? "Doğru mu yanlış mı?" : "Püskül'ün yolunu seç")</span>
             </div>
 
             @if (Model.Id >= 5)

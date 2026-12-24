@@ -17,6 +17,14 @@ public sealed class GroupComparisonDto
     public double AvgTimeSeconds { get; init; }
     public double AvgVideoWatchSeconds { get; init; }
     public double AvgVideoSkips { get; init; }
+    public double V1CompletionRatePercent { get; init; }
+    public double V2CompletionRatePercent { get; init; }
+    public double V1AvgAttempts { get; init; }
+    public double V2AvgAttempts { get; init; }
+    public double V1AvgErrors { get; init; }
+    public double V2AvgErrors { get; init; }
+    public double V1AvgTimeSeconds { get; init; }
+    public double V2AvgTimeSeconds { get; init; }
 }
 
 public sealed class ResearchTaskMetricDto
@@ -32,6 +40,14 @@ public sealed class ResearchTaskMetricDto
     public double AvgTimeSeconds { get; init; }
     public double AvgVideoWatchSeconds { get; init; }
     public double AvgVideoSkips { get; init; }
+    public double V1CompletionRatePercent { get; init; }
+    public double V2CompletionRatePercent { get; init; }
+    public double V1AvgAttempts { get; init; }
+    public double V2AvgAttempts { get; init; }
+    public double V1AvgErrors { get; init; }
+    public double V2AvgErrors { get; init; }
+    public double V1AvgTimeSeconds { get; init; }
+    public double V2AvgTimeSeconds { get; init; }
 }
 
 public sealed class StudentComparativeSummaryDto

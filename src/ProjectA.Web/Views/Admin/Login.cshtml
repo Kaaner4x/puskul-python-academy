@@ -30,7 +30,7 @@
                 </div>
                 <div class="mb-3">
                     <label for="adminUsernameInput" class="form-label fw-bold small mb-2">Kullanıcı Adı</label>
-                    <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required maxlength="120" autocomplete="username"
+                    <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required minlength="2" maxlength="120" autocomplete="username"
                            class="form-control form-control-lg" placeholder="admin" />
                 </div>
                 <div class="mb-4">

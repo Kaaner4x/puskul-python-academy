@@ -162,10 +162,6 @@ public class AcademyController : Controller
         int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
         if (activeStudentId.HasValue && _studentService != null)
         {
-            if (!_studentService.IsTaskUnlockedForStudent(activeStudentId.Value, req.TaskId))
-            {
-                return StatusCode(403, new { ok = false });
-            }
             var state = _studentService.GetStudentState(activeStudentId.Value);
             if (state != null && !state.CompletedTaskIds.Contains(req.TaskId))
             {
@@ -176,49 +172,26 @@ public class AcademyController : Controller
                     ElapsedSeconds = 0
                 });
             }
-            return Ok(new { ok = true, maxUnlocked = Math.Min(totalTasks, req.TaskId + 1) });
+            return Ok(new { ok = true, maxUnlocked = totalTasks });
         }
 
         int currentMaxCompleted = _cookieAccessor?.ReadSignedGuestMaxCompleted(Request) ?? 0;
-        if (req.TaskId > currentMaxCompleted + 1)
-        {
-            return StatusCode(403, new { ok = false });
-        }
-
         int updatedMax = Math.Max(currentMaxCompleted, req.TaskId);
         if (_cookieAccessor != null && HttpContext != null)
         {
             _cookieAccessor.WriteSignedGuestMaxCompleted(HttpContext, updatedMax);
         }
-        return Ok(new { ok = true, maxUnlocked = Math.Min(totalTasks, updatedMax + 1) });
+        return Ok(new { ok = true, maxUnlocked = totalTasks });
     }
 
     private bool IsTaskUnlockedForCurrentVisitor(int taskId)
     {
-        if (taskId <= 1) return true;
-        if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin")) return true;
-
-        int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
-        if (activeStudentId.HasValue && _studentService != null)
-        {
-            return _studentService.IsTaskUnlockedForStudent(activeStudentId.Value, taskId);
-        }
-
-        int guestMaxCompleted = _cookieAccessor?.ReadSignedGuestMaxCompleted(Request) ?? 0;
-        return taskId <= guestMaxCompleted + 1;
+        int total = _curriculumService.GetTotalTaskCount();
+        return taskId >= 1 && taskId <= total;
     }
 
     private int GetMaxUnlockedTaskIdForCurrentVisitor()
     {
-        int total = _curriculumService.GetTotalTaskCount();
-        if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin")) return total;
-
-        int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
-        if (activeStudentId.HasValue && _studentService != null)
-        {
-            return _studentService.GetMaxUnlockedTaskId(activeStudentId.Value);
-        }
-
-        return Math.Min(total, (_cookieAccessor?.ReadSignedGuestMaxCompleted(Request) ?? 0) + 1);
+        return _curriculumService.GetTotalTaskCount();
     }
 }

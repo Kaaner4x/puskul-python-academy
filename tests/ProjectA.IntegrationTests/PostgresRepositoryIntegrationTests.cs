@@ -327,7 +327,8 @@ public sealed class PostgresRepositoryIntegrationTests
             studentId = joined.Data!.StudentId;
 
             Assert.True(studentService.IsTaskUnlockedForStudent(studentId.Value, 1));
-            Assert.False(studentService.IsTaskUnlockedForStudent(studentId.Value, 2));
+            Assert.True(studentService.IsTaskUnlockedForStudent(studentId.Value, 2));
+            Assert.False(studentService.IsTaskUnlockedForStudent(studentId.Value, 99));
 
             Assert.True(studentService.RecordTelemetry(studentId.Value, new TelemetryEventDto
             {

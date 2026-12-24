@@ -97,8 +97,8 @@ namespace ProjectA.Web.Tests
             Assert(academyController.Index() is ViewResult, "AcademyController.Index returns ViewResult");
             Assert(academyController.Task("sadece-if") is ViewResult, "AcademyController.Task('sadece-if') returns ViewResult");
             Assert(academyController.Task("5") is RedirectToActionResult, "AcademyController.Task('5') blocks numeric ID parameter");
-            Assert(academyController.Task("karma-degerlendirme-1") is RedirectToActionResult, "AcademyController.Task('karma-degerlendirme-1') blocks skipping ahead to locked Task 5");
-            Assert(academyController.Task("karma-degerlendirme-2") is RedirectToActionResult, "AcademyController.Task('karma-degerlendirme-2') blocks skipping ahead to locked Task 6");
+            Assert(academyController.Task("karma-degerlendirme-1") is ViewResult, "AcademyController.Task('karma-degerlendirme-1') allows direct open access to Task 5");
+            Assert(academyController.Task("karma-degerlendirme-2") is ViewResult, "AcademyController.Task('karma-degerlendirme-2') allows direct open access to Task 6");
             Assert(academyController.Task("gecersiz-slug") is RedirectToActionResult, "AcademyController.Task('gecersiz-slug') redirects cleanly");
 
             var healthCheck = new CurriculumHealthCheck(curriculumService);

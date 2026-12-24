@@ -8,6 +8,31 @@
         ?? new ProjectA.Services.DTOs.GroupComparisonDto { GroupName = "V2 (Tek Video)" };
     var v1Students = Model.Students.Where(s => !string.Equals(s.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
     var v2Students = Model.Students.Where(s => string.Equals(s.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
+    var rankedStudents = Model.Students
+        .OrderByDescending(s => s.ProgressPercent)
+        .ThenBy(s => s.TotalSyntaxErrors + s.TotalLogicErrors)
+        .ThenBy(s => s.TotalTimeSeconds)
+        .ToList();
+
+    double v1AvgErr = Math.Round(v1Group.AvgSyntaxErrors + v1Group.AvgLogicErrors, 1);
+    double v2AvgErr = Math.Round(v2Group.AvgSyntaxErrors + v2Group.AvgLogicErrors, 1);
+    double deltaSuccess = Math.Round(v1Group.AvgProgressPercent - v2Group.AvgProgressPercent, 1);
+    double deltaLearning = Math.Round(v1Group.AvgLearningProgressPercent - v2Group.AvgLearningProgressPercent, 1);
+    double deltaTransfer = Math.Round(v1Group.AvgTransferProgressPercent - v2Group.AvgTransferProgressPercent, 1);
+    double deltaTime = Math.Round(v1Group.AvgTimeSeconds - v2Group.AvgTimeSeconds, 1);
+    double deltaErrors = Math.Round(v1AvgErr - v2AvgErr, 1);
+    double deltaVideo = Math.Round(v1Group.AvgVideoWatchSeconds - v2Group.AvgVideoWatchSeconds, 1);
+
+    static string FormatSigned(double val, string suffix = "") =>
+        val > 0 ? $"+{val}{suffix}" : $"{val}{suffix}";
+
+    static string StatusCellClass(string code) => code switch
+    {
+        "done" => "hm-done",
+        "struggling" => "hm-struggling",
+        "progress" => "hm-progress",
+        _ => "hm-none"
+    };
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/teacher-panel.css" asp-append-version="true" />
@@ -38,11 +63,40 @@
         <div class="alert alert-success py-2 fw-semibold" role="status">@ok</div>
     }
 
-    <div class="row g-3 mb-4">
+    <!-- Genel Özet KPI Şeridi -->
+    <div class="row g-2 mb-3 text-center">
+        <div class="col-6 col-lg-3">
+            <div class="teacher-card p-3 h-100">
+                <div class="mini-kpi-val">@Model.Overall.StudentCount</div>
+                <div class="mini-kpi-lbl">Toplam Öğrenci (@Model.OnlineStudentCount çevrimiçi)</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="teacher-card p-3 h-100">
+                <div class="mini-kpi-val">%@Model.Overall.AvgProgressPercent</div>
+                <div class="mini-kpi-lbl">Genel Başarı • Medyan %@Model.Overall.MedianProgressPercent • SD ±@Model.Overall.StdDevProgressPercent</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="teacher-card p-3 h-100">
+                <div class="mini-kpi-val">%@Model.Overall.AvgLearningProgressPercent / %@Model.Overall.AvgTransferProgressPercent</div>
+                <div class="mini-kpi-lbl">Öğrenme (G1–4) / Değerlendirme (G5–6)</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="teacher-card p-3 h-100">
+                <div class="mini-kpi-val">@Model.Overall.AvgTimeSeconds sn / @Model.Overall.AvgVideoWatchSeconds sn</div>
+                <div class="mini-kpi-lbl">Ort. Görev Süresi / Video Süresi</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- V1 vs V2 Yan Yana Kıyaslama -->
+    <div class="row g-3 mb-3">
         <div class="col-md-6">
-            <div class="teacher-card p-4 h-100">
+            <div class="teacher-card p-3 p-md-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h5 fw-bold mb-0 text-primary">🎬 Versiyon 1 — Parçalı Özet Video</h2>
+                    <h2 class="h5 fw-bold mb-0 text-primary">🎬 Versiyon 1 — Parçalı Video</h2>
                     <a href="/v1" class="badge bg-primary-subtle text-primary-emphasis text-decoration-none px-2 py-1">/v1</a>
                 </div>
                 <div class="row g-2 text-center">
@@ -60,8 +114,32 @@
                     </div>
                     <div class="col-4">
                         <div class="mini-kpi">
-                            <div class="mini-kpi-val">@v1Group.AvgCompletedTasks / @Model.TotalTasks</div>
-                            <div class="mini-kpi-lbl">Ort. Görev</div>
+                            <div class="mini-kpi-val">%@v1Group.MedianProgressPercent / ±@v1Group.StdDevProgressPercent</div>
+                            <div class="mini-kpi-lbl">Medyan / SD</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v1Group.AvgLearningProgressPercent</div>
+                            <div class="mini-kpi-lbl">Öğrenme (G1–4)</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v1Group.AvgTransferProgressPercent</div>
+                            <div class="mini-kpi-lbl">Değerlendirme (G5–6)</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1Group.AvgAttempts</div>
+                            <div class="mini-kpi-lbl">Ort. Deneme</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1AvgErr / @v1Group.AvgHints</div>
+                            <div class="mini-kpi-lbl">Ort. Hata / İpucu</div>
                         </div>
                     </div>
                     <div class="col-4">
@@ -72,14 +150,8 @@
                     </div>
                     <div class="col-4">
                         <div class="mini-kpi">
-                            <div class="mini-kpi-val">@v1Group.AvgVideoWatchSeconds sn</div>
-                            <div class="mini-kpi-lbl">Video Süresi</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="mini-kpi">
-                            <div class="mini-kpi-val">@Math.Round(v1Group.AvgSyntaxErrors + v1Group.AvgLogicErrors, 1)</div>
-                            <div class="mini-kpi-lbl">Ort. Hata</div>
+                            <div class="mini-kpi-val">@v1Group.AvgVideoWatchSeconds sn / @v1Group.AvgVideoSkips</div>
+                            <div class="mini-kpi-lbl">Video / Atla</div>
                         </div>
                     </div>
                 </div>
@@ -87,7 +159,7 @@
         </div>
 
         <div class="col-md-6">
-            <div class="teacher-card p-4 h-100">
+            <div class="teacher-card p-3 p-md-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h2 class="h5 fw-bold mb-0 text-info-emphasis">🎬 Versiyon 2 — Tek Video</h2>
                     <a href="/v2" class="badge bg-info-subtle text-info-emphasis text-decoration-none px-2 py-1">/v2</a>
@@ -107,8 +179,32 @@
                     </div>
                     <div class="col-4">
                         <div class="mini-kpi">
-                            <div class="mini-kpi-val">@v2Group.AvgCompletedTasks / @Model.TotalTasks</div>
-                            <div class="mini-kpi-lbl">Ort. Görev</div>
+                            <div class="mini-kpi-val">%@v2Group.MedianProgressPercent / ±@v2Group.StdDevProgressPercent</div>
+                            <div class="mini-kpi-lbl">Medyan / SD</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v2Group.AvgLearningProgressPercent</div>
+                            <div class="mini-kpi-lbl">Öğrenme (G1–4)</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v2Group.AvgTransferProgressPercent</div>
+                            <div class="mini-kpi-lbl">Değerlendirme (G5–6)</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2Group.AvgAttempts</div>
+                            <div class="mini-kpi-lbl">Ort. Deneme</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2AvgErr / @v2Group.AvgHints</div>
+                            <div class="mini-kpi-lbl">Ort. Hata / İpucu</div>
                         </div>
                     </div>
                     <div class="col-4">
@@ -119,17 +215,26 @@
                     </div>
                     <div class="col-4">
                         <div class="mini-kpi">
-                            <div class="mini-kpi-val">@v2Group.AvgVideoWatchSeconds sn</div>
-                            <div class="mini-kpi-lbl">Video Süresi</div>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="mini-kpi">
-                            <div class="mini-kpi-val">@Math.Round(v2Group.AvgSyntaxErrors + v2Group.AvgLogicErrors, 1)</div>
-                            <div class="mini-kpi-lbl">Ort. Hata</div>
+                            <div class="mini-kpi-val">@v2Group.AvgVideoWatchSeconds sn / @v2Group.AvgVideoSkips</div>
+                            <div class="mini-kpi-lbl">Video / Atla</div>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- V1 - V2 Fark Özeti -->
+    <div class="teacher-card p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="fw-bold small text-uppercase text-muted">⚖️ V1 − V2 Fark Özeti</span>
+            <div class="d-flex flex-wrap gap-2 small">
+                <span class="badge bg-light text-dark border">Başarı: <strong class="@(deltaSuccess >= 0 ? "text-success" : "text-danger")">@FormatSigned(deltaSuccess, " puan")</strong></span>
+                <span class="badge bg-light text-dark border">Öğrenme (G1–4): <strong>@FormatSigned(deltaLearning, " puan")</strong></span>
+                <span class="badge bg-light text-dark border">Değerlendirme (G5–6): <strong class="@(deltaTransfer >= 0 ? "text-success" : "text-danger")">@FormatSigned(deltaTransfer, " puan")</strong></span>
+                <span class="badge bg-light text-dark border">Hata: <strong class="@(deltaErrors <= 0 ? "text-success" : "text-danger")">@FormatSigned(deltaErrors)</strong></span>
+                <span class="badge bg-light text-dark border">Görev Süresi: <strong>@FormatSigned(deltaTime, " sn")</strong></span>
+                <span class="badge bg-light text-dark border">Video Süresi: <strong>@FormatSigned(deltaVideo, " sn")</strong></span>
             </div>
         </div>
     </div>
@@ -146,17 +251,28 @@
             </button>
         </li>
         <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-compare-btn" data-bs-toggle="pill" data-bs-target="#tab-compare" type="button" role="tab" aria-controls="tab-compare" aria-selected="false">
+                Öğrenci Kıyaslama (@rankedStudents.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-groups-btn" data-bs-toggle="pill" data-bs-target="#tab-groups" type="button" role="tab" aria-controls="tab-groups" aria-selected="false">
+                Sınıf &amp; Alan
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
             <button class="nav-link fw-bold" id="tab-tasks-btn" data-bs-toggle="pill" data-bs-target="#tab-tasks" type="button" role="tab" aria-controls="tab-tasks" aria-selected="false">
-                Görev Özeti (@Model.TotalTasks)
+                Görev Bazlı V1 vs V2 (@Model.TotalTasks)
             </button>
         </li>
     </ul>
 
     <div class="tab-content">
+        <!-- SEKME 1: V1 -->
         <div class="tab-pane fade show active" id="tab-v1" role="tabpanel" aria-labelledby="tab-v1-btn">
             <div class="teacher-card p-3 p-md-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h2 class="h6 fw-bold mb-0">Versiyon 1 Öğrencileri (Parçalı Özet Video)</h2>
+                    <h2 class="h6 fw-bold mb-0">Versiyon 1 Öğrencileri (Parçalı Video)</h2>
                     @if (v1Students.Any())
                     {
                         <input type="search"
@@ -178,10 +294,11 @@
                                 <tr>
                                     <th>Öğrenci</th>
                                     <th>Sınıf / Alan</th>
-                                    <th>İlerleme</th>
-                                    <th>Hata</th>
-                                    <th>Görev Süresi</th>
-                                    <th>Video (sn / Atla)</th>
+                                    <th>Başarı (G1–4 / G5–6)</th>
+                                    <th>Görevler</th>
+                                    <th>Hata / İpucu</th>
+                                    <th>Görev / Video</th>
+                                    <th>Sınıf Farkı</th>
                                     <th class="text-end">İşlem</th>
                                 </tr>
                             </thead>
@@ -197,19 +314,31 @@
                                             <span class="badge bg-light text-dark border">@s.GradeSection</span>
                                             <span class="badge bg-light text-secondary border">@s.FieldArea</span>
                                         </td>
-                                        <td class="fw-bold">@s.CompletedCount / @s.TotalTasks (%@s.ProgressPercent)</td>
-                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors)</td>
-                                        <td>@s.TotalTimeSeconds sn</td>
-                                        <td>@s.TotalVideoWatchSeconds sn / @s.TotalVideoSkips</td>
+                                        <td>
+                                            <div class="fw-bold">@s.CompletedCount/@s.TotalTasks (%@s.ProgressPercent)</div>
+                                            <div class="stat-micro-note text-muted">G1–4: %@s.LearningProgressPercent • G5–6: %@s.TransferProgressPercent</div>
+                                        </td>
+                                        <td>
+                                            <div class="admin-hm-row" aria-label="Görev durumları">
+                                                @for (int tid = 1; tid <= s.TotalTasks; tid++)
+                                                {
+                                                    var stCode = s.TaskStatusMap.TryGetValue(tid, out var c) ? c : "none";
+                                                    <span class="admin-hm-cell @StatusCellClass(stCode)" title="Görev @tid">@tid</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors) / @s.TotalHints</td>
+                                        <td>@s.TotalTimeSeconds sn / @s.TotalVideoWatchSeconds sn</td>
+                                        <td class="fw-bold @(s.DeltaVsGradePercent >= 0 ? "text-success" : "text-danger")">@FormatSigned(s.DeltaVsGradePercent, "%")</td>
                                         <td class="text-end text-nowrap">
                                             <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
                                             <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sifirla" class="d-inline" data-confirm-message="Bu öğrencinin ilerlemesi sıfırlansın mı?">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold">↺</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold" title="İlerlemeyi Sıfırla">↺</button>
                                             </form>
                                             <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sil" class="d-inline" data-confirm-message="Bu öğrenci kaydı kalıcı olarak silinsin mi?">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">✕</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold" title="Öğrenciyi Sil">✕</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -221,6 +350,7 @@
             </div>
         </div>
 
+        <!-- SEKME 2: V2 -->
         <div class="tab-pane fade" id="tab-v2" role="tabpanel" aria-labelledby="tab-v2-btn">
             <div class="teacher-card p-3 p-md-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -246,10 +376,11 @@
                                 <tr>
                                     <th>Öğrenci</th>
                                     <th>Sınıf / Alan</th>
-                                    <th>İlerleme</th>
-                                    <th>Hata</th>
-                                    <th>Görev Süresi</th>
-                                    <th>Video (sn / Atla)</th>
+                                    <th>Başarı (G1–4 / G5–6)</th>
+                                    <th>Görevler</th>
+                                    <th>Hata / İpucu</th>
+                                    <th>Görev / Video</th>
+                                    <th>Sınıf Farkı</th>
                                     <th class="text-end">İşlem</th>
                                 </tr>
                             </thead>
@@ -265,19 +396,31 @@
                                             <span class="badge bg-light text-dark border">@s.GradeSection</span>
                                             <span class="badge bg-light text-secondary border">@s.FieldArea</span>
                                         </td>
-                                        <td class="fw-bold">@s.CompletedCount / @s.TotalTasks (%@s.ProgressPercent)</td>
-                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors)</td>
-                                        <td>@s.TotalTimeSeconds sn</td>
-                                        <td>@s.TotalVideoWatchSeconds sn / @s.TotalVideoSkips</td>
+                                        <td>
+                                            <div class="fw-bold">@s.CompletedCount/@s.TotalTasks (%@s.ProgressPercent)</div>
+                                            <div class="stat-micro-note text-muted">G1–4: %@s.LearningProgressPercent • G5–6: %@s.TransferProgressPercent</div>
+                                        </td>
+                                        <td>
+                                            <div class="admin-hm-row" aria-label="Görev durumları">
+                                                @for (int tid = 1; tid <= s.TotalTasks; tid++)
+                                                {
+                                                    var stCode = s.TaskStatusMap.TryGetValue(tid, out var c) ? c : "none";
+                                                    <span class="admin-hm-cell @StatusCellClass(stCode)" title="Görev @tid">@tid</span>
+                                                }
+                                            </div>
+                                        </td>
+                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors) / @s.TotalHints</td>
+                                        <td>@s.TotalTimeSeconds sn / @s.TotalVideoWatchSeconds sn</td>
+                                        <td class="fw-bold @(s.DeltaVsGradePercent >= 0 ? "text-success" : "text-danger")">@FormatSigned(s.DeltaVsGradePercent, "%")</td>
                                         <td class="text-end text-nowrap">
                                             <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
                                             <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sifirla" class="d-inline" data-confirm-message="Bu öğrencinin ilerlemesi sıfırlansın mı?">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold">↺</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold" title="İlerlemeyi Sıfırla">↺</button>
                                             </form>
                                             <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sil" class="d-inline" data-confirm-message="Bu öğrenci kaydı kalıcı olarak silinsin mi?">
                                                 @Html.AntiForgeryToken()
-                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">✕</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold" title="Öğrenciyi Sil">✕</button>
                                             </form>
                                         </td>
                                     </tr>
@@ -289,31 +432,192 @@
             </div>
         </div>
 
+        <!-- SEKME 3: ÖĞRENCİLER ARASI KIYASLAMA -->
+        <div class="tab-pane fade" id="tab-compare" role="tabpanel" aria-labelledby="tab-compare-btn">
+            <div class="teacher-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">Tüm Öğrenciler Sıralı Kıyaslama (Başarı ↓, Hata ↑, Süre ↑)</h2>
+                        <div class="stat-micro-note text-muted">V1 ve V2 öğrencilerini sınıf ve genel ortalamaya göre yan yana kıyasla.</div>
+                    </div>
+                    @if (rankedStudents.Any())
+                    {
+                        <input type="search"
+                               class="form-control form-control-sm admin-search-input"
+                               placeholder="🔍 İsim, sınıf, alan veya V1/V2..."
+                               aria-label="Tüm öğrencilerde ara"
+                               data-table-search="all" />
+                    }
+                </div>
+                @if (!rankedStudents.Any())
+                {
+                    <div class="text-center text-muted py-4 small">Henüz kayıtlı öğrenci yok.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0 admin-students-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Öğrenci</th>
+                                    <th>Sürüm</th>
+                                    <th>Sınıf / Alan</th>
+                                    <th>Başarı %</th>
+                                    <th>G1–4 / G5–6</th>
+                                    <th>Deneme / Hata</th>
+                                    <th>Görev Süresi</th>
+                                    <th>Sınıf Farkı</th>
+                                    <th>Genel Fark</th>
+                                    <th class="text-end">Detay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int idx = 0; idx < rankedStudents.Count; idx++)
+                                {
+                                    var s = rankedStudents[idx];
+                                    bool isV2 = string.Equals(s.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase);
+                                    <tr data-table-group="all" data-search-text="@($"{s.FullName} {s.GradeSection} {s.FieldArea} {s.ExperimentVersion}".ToLowerInvariant())">
+                                        <td class="fw-bold text-muted">@(idx + 1)</td>
+                                        <td>
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
+                                        </td>
+                                        <td>
+                                            <span class="badge @(isV2 ? "bg-info text-dark" : "bg-primary")">@(isV2 ? "V2" : "V1")</span>
+                                        </td>
+                                        <td>@s.GradeSection • @s.FieldArea</td>
+                                        <td class="fw-bold">%@s.ProgressPercent <span class="text-muted fw-normal">(@s.CompletedCount/@s.TotalTasks)</span></td>
+                                        <td>%@s.LearningProgressPercent / %@s.TransferProgressPercent</td>
+                                        <td>@s.TotalAttempts / @(s.TotalSyntaxErrors + s.TotalLogicErrors)</td>
+                                        <td>@s.TotalTimeSeconds sn</td>
+                                        <td class="fw-bold @(s.DeltaVsGradePercent >= 0 ? "text-success" : "text-danger")">@FormatSigned(s.DeltaVsGradePercent, "%")</td>
+                                        <td class="fw-bold @(s.DeltaVsOverallPercent >= 0 ? "text-success" : "text-danger")">@FormatSigned(s.DeltaVsOverallPercent, "%")</td>
+                                        <td class="text-end">
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- SEKME 4: SINIF & ALAN KIYASLAMA -->
+        <div class="tab-pane fade" id="tab-groups" role="tabpanel" aria-labelledby="tab-groups-btn">
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="teacher-card p-3 p-md-4">
+                        <h2 class="h6 fw-bold mb-3">Sınıf Düzeyine Göre Kıyaslama</h2>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle small mb-0 admin-students-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Sınıf</th>
+                                        <th>Öğrenci</th>
+                                        <th>Ort. Başarı</th>
+                                        <th>Medyan / SD</th>
+                                        <th>Öğrenme (G1–4)</th>
+                                        <th>Değerlendirme (G5–6)</th>
+                                        <th>Ort. Hata</th>
+                                        <th>Görev Süresi</th>
+                                        <th>Video Süresi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var g in Model.GradeGroups)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@g.GroupName</td>
+                                            <td>@g.StudentCount</td>
+                                            <td class="fw-bold">%@g.AvgProgressPercent</td>
+                                            <td>%@g.MedianProgressPercent / ±@g.StdDevProgressPercent</td>
+                                            <td>%@g.AvgLearningProgressPercent</td>
+                                            <td>%@g.AvgTransferProgressPercent</td>
+                                            <td>@Math.Round(g.AvgSyntaxErrors + g.AvgLogicErrors, 1)</td>
+                                            <td>@g.AvgTimeSeconds sn</td>
+                                            <td>@g.AvgVideoWatchSeconds sn</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="teacher-card p-3 p-md-4">
+                        <h2 class="h6 fw-bold mb-3">Alana Göre Kıyaslama</h2>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle small mb-0 admin-students-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Alan</th>
+                                        <th>Öğrenci</th>
+                                        <th>Ort. Başarı</th>
+                                        <th>Medyan / SD</th>
+                                        <th>Öğrenme (G1–4)</th>
+                                        <th>Değerlendirme (G5–6)</th>
+                                        <th>Ort. Hata</th>
+                                        <th>Görev Süresi</th>
+                                        <th>Video Süresi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var f in Model.FieldGroups)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@f.GroupName</td>
+                                            <td>@f.StudentCount</td>
+                                            <td class="fw-bold">%@f.AvgProgressPercent</td>
+                                            <td>%@f.MedianProgressPercent / ±@f.StdDevProgressPercent</td>
+                                            <td>%@f.AvgLearningProgressPercent</td>
+                                            <td>%@f.AvgTransferProgressPercent</td>
+                                            <td>@Math.Round(f.AvgSyntaxErrors + f.AvgLogicErrors, 1)</td>
+                                            <td>@f.AvgTimeSeconds sn</td>
+                                            <td>@f.AvgVideoWatchSeconds sn</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEKME 5: GÖREV BAZLI V1 vs V2 -->
         <div class="tab-pane fade" id="tab-tasks" role="tabpanel" aria-labelledby="tab-tasks-btn">
-            <div class="teacher-card p-4">
-                <h2 class="h6 fw-bold mb-3">Görev Bazlı Tamamlama Özeti</h2>
+            <div class="teacher-card p-3 p-md-4">
+                <h2 class="h6 fw-bold mb-3">Görev Bazlı V1 vs V2 Kıyaslama</h2>
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle small mb-0">
+                    <table class="table table-sm table-hover align-middle small mb-0 admin-students-table">
                         <thead class="table-light">
                             <tr>
-                                <th>#</th>
                                 <th>Görev</th>
-                                <th>Tamamlayan</th>
-                                <th>Tamamlama %</th>
-                                <th>Ort. Hata</th>
-                                <th>Ort. Görev Süresi</th>
+                                <th>Genel Tamamlama</th>
+                                <th>V1 / V2 Tamamlama %</th>
+                                <th>V1 / V2 Ort. Deneme</th>
+                                <th>V1 / V2 Ort. Hata</th>
+                                <th>V1 / V2 Görev Süresi</th>
+                                <th>Ort. İpucu</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var t in Model.TaskMetrics)
                             {
                                 <tr>
-                                    <td class="fw-bold">@t.TaskId</td>
-                                    <td class="fw-semibold">@t.Title</td>
-                                    <td>@t.CompletedStudents / @Model.Overall.StudentCount</td>
-                                    <td>%@t.CompletionRatePercent</td>
-                                    <td>@t.AvgErrors</td>
-                                    <td>@t.AvgTimeSeconds sn</td>
+                                    <td class="fw-bold">@t.Title</td>
+                                    <td>@t.CompletedStudents / @Model.Overall.StudentCount (%@t.CompletionRatePercent)</td>
+                                    <td>
+                                        <span class="badge bg-primary-subtle text-primary-emphasis">V1 %@t.V1CompletionRatePercent</span>
+                                        <span class="badge bg-info-subtle text-info-emphasis">V2 %@t.V2CompletionRatePercent</span>
+                                    </td>
+                                    <td>@t.V1AvgAttempts / @t.V2AvgAttempts</td>
+                                    <td>@t.V1AvgErrors / @t.V2AvgErrors</td>
+                                    <td>@t.V1AvgTimeSeconds sn / @t.V2AvgTimeSeconds sn</td>
+                                    <td>@t.AvgHints</td>
                                 </tr>
                             }
                         </tbody>

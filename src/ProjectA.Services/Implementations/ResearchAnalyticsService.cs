@@ -141,9 +141,22 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
         var gradeTaskAvgAttempts = new Dictionary<(string Grade, int TaskId), double>();
         var gradeTaskAvgTime = new Dictionary<(string Grade, int TaskId), double>();
 
+        var v1Raw = rawSummaries.Where(r => !string.Equals(r.Student.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
+        var v2Raw = rawSummaries.Where(r => string.Equals(r.Student.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
+
         foreach (var task in allTasks)
         {
             var touched = rawSummaries
+                .Select(r => r.TaskMap.TryGetValue(task.Id, out var s) ? s : null)
+                .Where(s => s != null)
+                .ToList();
+
+            var v1Touched = v1Raw
+                .Select(r => r.TaskMap.TryGetValue(task.Id, out var s) ? s : null)
+                .Where(s => s != null)
+                .ToList();
+
+            var v2Touched = v2Raw
                 .Select(r => r.TaskMap.TryGetValue(task.Id, out var s) ? s : null)
                 .Where(s => s != null)
                 .ToList();
@@ -154,6 +167,17 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
             double avgErr = touched.Count > 0 ? Math.Round(touched.Average(s => s!.SyntaxErrorCount + s.LogicErrorCount), 1) : 0;
             double avgHint = touched.Count > 0 ? Math.Round(touched.Average(s => s!.HintCount), 1) : 0;
             double avgTime = touched.Count > 0 ? Math.Round(touched.Average(s => s!.TimeSpentSeconds), 1) : 0;
+            double avgVidWatch = touched.Count > 0 ? Math.Round(touched.Average(s => s!.VideoWatchSeconds), 1) : 0;
+            double avgVidSkips = touched.Count > 0 ? Math.Round(touched.Average(s => s!.VideoSkipCount), 1) : 0;
+
+            double v1CompPct = v1Raw.Count > 0 ? Math.Round(v1Touched.Count(s => s!.IsCompleted) * 100.0 / v1Raw.Count, 1) : 0;
+            double v2CompPct = v2Raw.Count > 0 ? Math.Round(v2Touched.Count(s => s!.IsCompleted) * 100.0 / v2Raw.Count, 1) : 0;
+            double v1AvgAtt = v1Touched.Count > 0 ? Math.Round(v1Touched.Average(s => s!.AttemptCount), 1) : 0;
+            double v2AvgAtt = v2Touched.Count > 0 ? Math.Round(v2Touched.Average(s => s!.AttemptCount), 1) : 0;
+            double v1AvgErr = v1Touched.Count > 0 ? Math.Round(v1Touched.Average(s => s!.SyntaxErrorCount + s.LogicErrorCount), 1) : 0;
+            double v2AvgErr = v2Touched.Count > 0 ? Math.Round(v2Touched.Average(s => s!.SyntaxErrorCount + s.LogicErrorCount), 1) : 0;
+            double v1AvgTime = v1Touched.Count > 0 ? Math.Round(v1Touched.Average(s => s!.TimeSpentSeconds), 1) : 0;
+            double v2AvgTime = v2Touched.Count > 0 ? Math.Round(v2Touched.Average(s => s!.TimeSpentSeconds), 1) : 0;
 
             overallTaskAvgAttempts[task.Id] = avgAtt;
             overallTaskAvgTime[task.Id] = avgTime;
@@ -168,7 +192,17 @@ public sealed class ResearchAnalyticsService : IResearchAnalyticsService
                 AvgAttempts = avgAtt,
                 AvgErrors = avgErr,
                 AvgHints = avgHint,
-                AvgTimeSeconds = avgTime
+                AvgTimeSeconds = avgTime,
+                AvgVideoWatchSeconds = avgVidWatch,
+                AvgVideoSkips = avgVidSkips,
+                V1CompletionRatePercent = v1CompPct,
+                V2CompletionRatePercent = v2CompPct,
+                V1AvgAttempts = v1AvgAtt,
+                V2AvgAttempts = v2AvgAtt,
+                V1AvgErrors = v1AvgErr,
+                V2AvgErrors = v2AvgErr,
+                V1AvgTimeSeconds = v1AvgTime,
+                V2AvgTimeSeconds = v2AvgTime
             });
 
             foreach (var g in allGradeNames)
