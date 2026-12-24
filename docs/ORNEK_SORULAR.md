@@ -1,4 +1,4 @@
-# Püskül Python Akademi — 6 Görevlik `if` Karar Yapıları Soru Kataloğu (V1 & V2 Ortak)
+# Püskül Akademi — 6 Görevlik `if` Karar Yapıları Soru Kataloğu (V1 & V2 Ortak)
 
 Her bölümde **1 soru** yer alır (toplam 6 soru). V1 (`/v1`) ve V2 (`/v2`) birebir aynı soruları kullanır; tüm karşılaştırma operatörleri (`>`, `<`, `==`, `!=`, `>=`, `<=`) eşit sayıda (her biri 2 kez) yer alır.
 
@@ -16,11 +16,11 @@ else:
     saga_git()
 ```
 
-## 3. if, elif ve else (`if-elif-else`)
+## 3. if, else if ve else (`if-else-if-else`)
 ```python
 if 7 != 7:
     sola_git()
-elif 8 >= 8:
+else if 8 >= 8:
     duz_git()
 else:
     saga_git()
@@ -41,9 +41,9 @@ else:
 ```python
 if 2 + 3 == 6:
     sola_git()
-elif 9 < 4:
+else if 9 < 4:
     duz_git()
-elif 2 < 1:
+else if 2 < 1:
     sola_git()
 else:
     saga_git()
@@ -54,7 +54,7 @@ else:
 if 10 >= 6:
     if 5 != 3:
         sola_git()
-    elif 7 <= 7:
+    else if 7 <= 7:
         duz_git()
     else:
         saga_git()

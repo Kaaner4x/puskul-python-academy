@@ -365,7 +365,7 @@
             } else {
                 this.world.loadLevel(this.level, 0);
             }
-            this._updateStatus(isDemo ? '🎬 Püskül demoyu çalıştırıyor...' : 'Python kodu satır satır çalışıyor...', 'info');
+            this._updateStatus(isDemo ? '🎬 Püskül demoyu çalıştırıyor...' : 'Kod satır satır çalışıyor...', 'info');
 
             const isLastStage = this.stageIndex >= this.stages.length - 1;
             const runOpts = {};
@@ -508,7 +508,7 @@
                         return 'Yönün doğru ama adım sayısı farklı! for döngüsünün kaç kez tekrar ettiğini tekrar say.';
                     }
                     if (predDoor.step === expDoor.step && predDoor.side !== expDoor.side) {
-                        return 'Adım sayın doğru ama yön farklı! if / elif / else koşulunun sonucunu tekrar kontrol et.';
+                        return 'Adım sayın doğru ama yön farklı! if / else if / else koşulunun sonucunu tekrar kontrol et.';
                     }
                 }
             }
@@ -549,7 +549,7 @@
                 window.RhythmMixer.playSuccess();
             }
 
-            this._updateStatus('Harika! Python kodun kusursuz çalıştı!', 'success');
+            this._updateStatus('Harika! Kod kusursuz çalıştı!', 'success');
             if (window.PythonAcademyUI) window.PythonAcademyUI.showCelebrationModal(this);
         }
 

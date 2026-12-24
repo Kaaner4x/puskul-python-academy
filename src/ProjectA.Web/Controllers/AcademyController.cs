@@ -51,7 +51,7 @@ public class AcademyController : Controller
         int totalTasks = _curriculumService.GetTotalTaskCount();
         bool isAdmin = User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin");
         bool hasCompletedAll = isAdmin;
-        string studentName = "Python Kaşifi";
+        string studentName = "Kod Kaşifi";
         string gradeSection = string.Empty;
 
         int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);

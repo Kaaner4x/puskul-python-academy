@@ -6,7 +6,7 @@
     var rawTitle = ViewData["Title"]?.ToString() ?? "Püskül";
     var pageTitle = rawTitle.Contains("Püskül", StringComparison.OrdinalIgnoreCase) ? rawTitle : $"{rawTitle} - Püskül";
     var metaDescription = ViewData["MetaDescription"]?.ToString()
-        ?? "Püskül Python Akademi — 5–8. sınıf öğrencileri için 6 görevlik görsel Python 3 if karar yapıları kod okuma ve tahmin platformu.";
+        ?? "Püskül Akademi — 5–8. sınıf öğrencileri için 6 görevlik görsel if karar yapıları kod okuma ve tahmin platformu.";
     var canonicalUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
 }
 <!DOCTYPE html>
@@ -18,7 +18,7 @@
     <link rel="canonical" href="@canonicalUrl" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="tr_TR" />
-    <meta property="og:site_name" content="Püskül Python Akademi" />
+    <meta property="og:site_name" content="Püskül Akademi" />
     <meta property="og:title" content="@pageTitle" />
     <meta property="og:description" content="@metaDescription" />
     <meta property="og:url" content="@canonicalUrl" />
@@ -29,7 +29,7 @@
     {
         "@@context": "https://schema.org",
         "@@type": "EducationalApplication",
-        "name": "Püskül Python Akademi",
+        "name": "Püskül Akademi",
         "inLanguage": "tr",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Web",
@@ -99,7 +99,7 @@
     {
         <footer class="site-footer">
             <div class="container site-footer-inner">
-                <span class="site-footer-brand">🐍 <strong>Püskül Python Akademi</strong> &copy; 2026</span>
+                <span class="site-footer-brand"><strong>Püskül Akademi</strong> &copy; 2026</span>
                 <nav class="site-footer-links" aria-label="Alt Menü">
                     <a href="/gizlilik" class="site-footer-link">🔒 Gizlilik</a>
                 </nav>

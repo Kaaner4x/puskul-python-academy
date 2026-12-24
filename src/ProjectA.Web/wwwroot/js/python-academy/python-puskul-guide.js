@@ -10,7 +10,7 @@
             {
                 mascot: '/img/firca-fikir.svg',
                 title: 'Merhaba! Ben Püskül 🐾',
-                text: 'Kod okuma yolculuğuna hoş geldin! Soldaki Python kodunu okuyup benim hangi yola gideceğimi tahmin edeceksin. İstersen 💬 Anlam butonundan satırların Türkçe açıklamasını açabilirsin!',
+                text: 'Kod okuma yolculuğuna hoş geldin! Soldaki kodu okuyup benim hangi yola gideceğimi tahmin edeceksin. İstersen 💬 Anlam butonundan satırların Türkçe açıklamasını açabilirsin!',
                 target: '#pyCodeEditorArea',
                 mobileDrawer: true
             },

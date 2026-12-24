@@ -154,16 +154,17 @@ async function main() {
         assert.equal(PYTHON_CH1_LEVELS[6].glossaryLockedOff, true, 'Task 6 must have glossaryLockedOff: true');
     });
 
-    // 2. Set-wide Python Construct & Equal Comparison Operator Coverage (if-only curriculum)
-    await check('Set-wide coverage of if, elif, else, equal usage of (>, <, ==, !=, >=, <=), and zero for loops', () => {
+    // 2. Set-wide Construct & Equal Comparison Operator Coverage (if / else if / else only, zero elif/for)
+    await check('Set-wide coverage of if, else if, else, equal usage of (>, <, ==, !=, >=, <=), and zero elif/for', () => {
         const allCode = [];
         for (let id = 1; id <= 6; id++) {
             collectLevelStrings(PYTHON_CH1_LEVELS[id]).forEach((x) => allCode.push(x.text));
         }
         const joined = allCode.join('\n');
-        for (const kw of [/\bif\b/, /\belif\b/, /\belse\b/]) {
+        for (const kw of [/\bif\b/, /\belse\s+if\b/, /\belse\s*:/]) {
             assert(kw.test(joined), `Curriculum missing construct ${kw}`);
         }
+        assert(!/\belif\b/.test(joined), 'Curriculum must use else if instead of elif');
         assert(!/\bfor\s+/.test(joined), 'if-only curriculum must not contain for loops');
         const opCounts = { '>': 0, '<': 0, '==': 0, '!=': 0, '>=': 0, '<=': 0 };
         for (const m of joined.matchAll(/(>=|<=|==|!=|>|<)/g)) {
@@ -272,16 +273,16 @@ async function main() {
     }
 
     // 7. Negative / Guardrail tests
-    await check('Negative guardrails: PythonAstRunner rejects assignment, and, or, x_git, empty elif/else', async () => {
+    await check('Negative guardrails: PythonAstRunner rejects assignment, and, or, x_git, empty else if/else', async () => {
         const cases = [
             ['assignment', [{ lineIndex: 0, indent: 0, text: 'x = 5' }]],
             ['and keyword', [{ lineIndex: 0, indent: 0, text: 'if 5 > 2 and 3 > 1:' }, { lineIndex: 1, indent: 1, text: 'duz_git()' }]],
             ['or keyword', [{ lineIndex: 0, indent: 0, text: 'if 5 > 2 or 3 > 1:' }, { lineIndex: 1, indent: 1, text: 'duz_git()' }]],
             ['x_git coord', [{ lineIndex: 0, indent: 0, text: 'x_git(1)' }]],
-            ['empty elif', [
+            ['empty else if', [
                 { lineIndex: 0, indent: 0, text: 'if 1 > 2:' },
                 { lineIndex: 1, indent: 1, text: 'duz_git()' },
-                { lineIndex: 2, indent: 0, text: 'elif 3 > 1:' },
+                { lineIndex: 2, indent: 0, text: 'else if 3 > 1:' },
                 { lineIndex: 3, indent: 0, text: 'else:' },
                 { lineIndex: 4, indent: 1, text: 'saga_git()' }
             ]],

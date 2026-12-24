@@ -147,7 +147,7 @@
                     branches.push({ cond: firstCond, body: thenRes.stmts, lineIndex: firstLine });
 
                     while (pos < lines.length && lines[pos].indent === expectedIndent) {
-                        const elifMatch = /^elif\s+(.+)\s*:$/.exec(lines[pos].text);
+                        const elifMatch = /^else\s+if\s+(.+)\s*:$/.exec(lines[pos].text);
                         if (!elifMatch) break;
                         const elifForbidden = checkForbiddenSyntax(lines[pos].text);
                         if (elifForbidden) {
@@ -162,7 +162,7 @@
                         const elifRes = parseBlock(expectedIndent + 1);
                         if (elifRes.error) return elifRes;
                         if (!elifRes.stmts.length) {
-                            return { error: `Satır ${elifLine + 1} elif bloğu içi boş olamaz!` };
+                            return { error: `Satır ${elifLine + 1} else if bloğu içi boş olamaz!` };
                         }
                         branches.push({ cond: elifCond, body: elifRes.stmts, lineIndex: elifLine });
                     }
@@ -185,7 +185,7 @@
                 }
 
                 return {
-                    error: `Satır ${line.lineIndex + 1} geçersiz Python kodu! Renkli boşluklara uygun parçayı yerleştir.`
+                    error: `Satır ${line.lineIndex + 1} geçersiz kod! Renkli boşluklara uygun parçayı yerleştir.`
                 };
             }
             return { stmts };

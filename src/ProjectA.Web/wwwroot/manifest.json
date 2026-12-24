@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Püskül",
   "short_name": "Püskül",
-  "description": "5-8. sınıf öğrencileri için görsel Python 3 karar yapıları (if, if/else, if/elif/else, iç içe if) eğitim ve tahmin platformu.",
+  "description": "5-8. sınıf öğrencileri için görsel karar yapıları (if, if/else, if/else if/else, iç içe if) eğitim ve tahmin platformu.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -47,7 +47,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Python Akademi",
+      "name": "Püskül Akademi",
       "short_name": "Akademi",
       "description": "6 görevlik if karar yapıları haritasına devam et",
       "url": "/Akademi",

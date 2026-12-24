@@ -19,7 +19,7 @@ public sealed class InMemoryPythonTaskRepository : IPythonTaskRepository
             Create(2, "if-else", 1, "Karar Yapıları", "if ve else", "⚖️ if / else", "⚖️",
                 "Koşulu hesapla; doğruysa if yolunu, yanlışsa else yolunu seç.",
                 ""),
-            Create(3, "if-elif-else", 1, "Karar Yapıları", "if, elif ve else", "🔮 if / elif / else", "🔮",
+            Create(3, "if-else-if-else", 1, "Karar Yapıları", "if, else if ve else", "🔮 if / else if / else", "🔮",
                 "Üç yoldan hangisine sapacağını sırayla kontrol edip seç.",
                 ""),
             Create(4, "ic-ice-if", 1, "Karar Yapıları", "İç İçe if", "🔀 İç İçe if", "🔀",

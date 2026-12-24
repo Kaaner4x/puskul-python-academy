@@ -14,7 +14,7 @@
         'not True': { icon: '🔄', label: 'Doğrunun değili' },
         'yildiz_var()': { icon: '✨', label: 'Burada yıldız var mı?' },
         'if': { icon: '🔀', label: 'Eğer...' },
-        'elif': { icon: '🔀', label: 'Değilse eğer...' },
+        'else if': { icon: '🔀', label: 'Değilse eğer...' },
         'else': { icon: '↪️', label: 'Hiçbiri değilse' },
         'for': { icon: '🔁', label: 'Tekrarla' }
     };
@@ -77,19 +77,19 @@
             return `${indentPrefix}Tekrarla:`;
         }
 
-        if (fullRaw === 'else:' || fullRaw.startsWith('else')) {
-            return `${indentPrefix}Değilse:`;
-        }
-
-        if (fullRaw.startsWith('if ') || fullRaw.startsWith('elif ')) {
-            const isElif = fullRaw.startsWith('elif ');
-            const innerCond = fullRaw.replace(/^(if|elif)\s+/, '').replace(/:$/, '').trim();
+        if (fullRaw.startsWith('if ') || fullRaw.startsWith('else if ')) {
+            const isElseIf = fullRaw.startsWith('else if ');
+            const innerCond = fullRaw.replace(/^(if|else if)\s+/, '').replace(/:$/, '').trim();
             const translated = innerCond.includes('[')
                 ? 'koşul'
                 : describeComparisonQuestion(innerCond);
-            return isElif
+            return isElseIf
                 ? `${indentPrefix}Değilse, ${translated} doğruysa:`
                 : `${indentPrefix}Eğer ${translated} doğruysa:`;
+        }
+
+        if (fullRaw === 'else:' || fullRaw === 'else') {
+            return `${indentPrefix}Değilse:`;
         }
 
         const info = describeToken(fullRaw);

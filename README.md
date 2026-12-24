@@ -1,6 +1,6 @@
-# 🐍 Püskül Python Akademi
+# Püskül Akademi
 
-**Püskül Python Akademi**, 5–8. sınıf öğrencilerine gerçek Python 3 karar yapılarını (`if`, `if / else`, `if / elif / else`, `İç İçe if`) klavyesiz, koordinatsız **Yol Ayrımı (PathFork)** sahnesi üzerinde öğreten ve **V1 (Parçalı Özet Videolar)** ile **V2 (Tek Video)** yaklaşımlarını karşılaştıran **ASP.NET Core (.NET 10) N-Tier MVC** eğitim ve araştırma platformudur.
+**Püskül Akademi**, 5–8. sınıf öğrencilerine karar yapılarını (`if`, `if / else`, `if / else if / else`, `İç İçe if`) klavyesiz, koordinatsız **Yol Ayrımı (PathFork)** sahnesi üzerinde öğreten ve **V1 (Parçalı Özet Videolar)** ile **V2 (Tek Video)** yaklaşımlarını karşılaştıran **ASP.NET Core (.NET 10) N-Tier MVC** eğitim ve araştırma platformudur.
 
 ## ✨ Özellikler
 
@@ -11,7 +11,7 @@
 - **6 Görevlik `if` Karar Yapıları Müfredatı (`/Akademi`):**
   1. `sadece-if` — Sadece `if`
   2. `if-else` — `if` ve `else`
-  3. `if-elif-else` — `if`, `elif` ve `else`
+  3. `if-else-if-else` — `if`, `else if` ve `else`
   4. `ic-ice-if` — İç İçe `if`
   5. `karma-degerlendirme-1` — Karma Değerlendirme I (Anlam sözlüğü kapalı)
   6. `karma-degerlendirme-2` — Karma Değerlendirme II (Final + Sertifika)

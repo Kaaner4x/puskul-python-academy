@@ -51,7 +51,7 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         Assert.Equal(HttpStatusCode.OK, task2Unlocked.StatusCode);
 
         // Task 3 must still remain locked
-        using var task3Locked = await client.GetAsync("/Akademi/Gorev/if-elif-else");
+        using var task3Locked = await client.GetAsync("/Akademi/Gorev/if-else-if-else");
         Assert.Equal(HttpStatusCode.Redirect, task3Locked.StatusCode);
     }
 

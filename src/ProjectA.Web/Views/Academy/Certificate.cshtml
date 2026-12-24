@@ -1,6 +1,6 @@
 @{
-    ViewData["Title"] = "Başarı Sertifikası - Püskül Python Akademi";
-    string studentName = ViewData["StudentName"] as string ?? "Python Kaşifi";
+    ViewData["Title"] = "Başarı Sertifikası - Püskül Akademi";
+    string studentName = ViewData["StudentName"] as string ?? "Kod Kaşifi";
     string gradeSection = ViewData["GradeSection"] as string ?? string.Empty;
     int totalTasks = ViewData["TotalTaskCount"] as int? ?? 6;
     string completedDate = ViewData["CompletedDate"] as string ?? DateTime.Now.ToString("dd.MM.yyyy");
@@ -20,7 +20,7 @@
         <div class="mb-3">
             <img src="~/img/firca-yuz.svg" alt="Püskül" width="84" height="84" />
         </div>
-        <p class="text-uppercase fw-bold text-primary small mb-1">Püskül Python Akademi</p>
+        <p class="text-uppercase fw-bold text-primary small mb-1">Püskül Akademi</p>
         <h1 class="fw-black mb-3">🏅 Başarı Sertifikası</h1>
         <p class="text-muted mb-2">Bu sertifika,</p>
         <h2 class="fw-bold text-dark mb-1">@studentName</h2>
@@ -29,12 +29,12 @@
             <p class="text-muted small mb-3">@gradeSection</p>
         }
         <p class="lead mb-4">
-            <strong>@totalTasks görevlik</strong> Python kod okuma ve algoritmik düşünme programını
+            <strong>@totalTasks görevlik</strong> kod okuma ve algoritmik düşünme programını
             başarıyla tamamladığı için verilmiştir.
         </p>
         <div class="d-flex justify-content-between align-items-center border-top pt-3 mt-3 text-muted small">
             <span>Tarih: <strong>@completedDate</strong></span>
-            <span>Püskül Python Akademi</span>
+            <span>Püskül Akademi</span>
         </div>
     </article>
 </div>

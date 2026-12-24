@@ -1,6 +1,6 @@
 @model IReadOnlyList<ProjectA.Domain.Entities.PythonTask>
 @{
-    ViewData["Title"] = "Python Kodlama Akademisi - Püskül";
+    ViewData["Title"] = "Kodlama Akademisi - Püskül";
     ViewData["IsTaskPage"] = true;
 
     var allTasks = Model.ToList();
@@ -26,7 +26,7 @@
 }
 
 <div class="panorama-root" id="adventurePageRoot" data-chapter-id="0" data-progress-mode="academy" data-server-max-unlocked="@(ViewData["ServerMaxUnlocked"] ?? 1)">
-    <h1 class="visually-hidden">Python Kodlama Akademisi</h1>
+    <h1 class="visually-hidden">Kodlama Akademisi</h1>
 
     <a href="/" class="panorama-home-btn" aria-label="Ana Sayfaya Dön" title="Ana Sayfa">
         <span aria-hidden="true">◀</span>
@@ -45,7 +45,7 @@
         </button>
     }
 
-    <div class="panorama-viewport" id="adventureViewport" tabindex="0" aria-label="Python Kodlama Akademisi bölüm haritası">
+    <div class="panorama-viewport" id="adventureViewport" tabindex="0" aria-label="Kodlama Akademisi bölüm haritası">
         <div class="panorama-world-track" id="adventureWorldTrack">
             @{
                 int globalIndex = 0;
@@ -169,7 +169,7 @@
                 <img src="~/img/firca-yuz.svg" alt="Püskül" class="puskul-cheer-img" id="cheerMascotImg" />
             </div>
             <div class="puskul-cheer-body">
-                <p class="puskul-cheer-text" id="cheerMessage">Harikasın! Yeni Python bölümü açıldı!</p>
+                <p class="puskul-cheer-text" id="cheerMessage">Harikasın! Yeni bölüm açıldı!</p>
             </div>
             <button type="button" class="btn-puskul-cheer" id="cheerCloseBtn">Devam Et!</button>
         </div>

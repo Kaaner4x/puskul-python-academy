@@ -608,7 +608,7 @@ class AdventurePathUI {
             ? [
                 {
                     id: 1,
-                    message: 'Efsanesin! 10 Python görevini tamamlayarak Yol Ayrımı Ustası oldun! 🐍👑'
+                    message: 'Efsanesin! 6 görevi tamamlayarak Yol Ayrımı Ustası oldun! 👑'
                 }
             ]
             : [

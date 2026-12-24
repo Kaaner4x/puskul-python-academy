@@ -1,6 +1,6 @@
 (function () {
     const lineIf = (cond, indent = 0) => ({ indent, parts: [{ text: 'if ', kind: 'kw' }, { text: cond, kind: 'cond' }, { text: ':', kind: 'punct' }] });
-    const lineElif = (cond, indent = 0) => ({ indent, parts: [{ text: 'elif ', kind: 'kw' }, { text: cond, kind: 'cond' }, { text: ':', kind: 'punct' }] });
+    const lineElseIf = (cond, indent = 0) => ({ indent, parts: [{ text: 'else if ', kind: 'kw' }, { text: cond, kind: 'cond' }, { text: ':', kind: 'punct' }] });
     const lineElse = (indent = 0) => ({ indent, parts: [{ text: 'else', kind: 'kw-else' }, { text: ':', kind: 'punct' }] });
     const lineAct = (act, indent = 1) => ({ indent, parts: [{ text: act, kind: 'action' }] });
 
@@ -60,7 +60,7 @@
             ]
         },
 
-        // Görev 3: if / elif / else (!=, >=) -> straight
+        // Görev 3: if / else if / else (!=, >=) -> straight
         3: {
             scene: 'pathfork',
             mode: 'predict',
@@ -69,7 +69,7 @@
                 forkStage(['left', 'straight', 'right'], 'straight', [
                     lineIf('7 != 7'),
                     lineAct('sola_git()'),
-                    lineElif('8 >= 8'),
+                    lineElseIf('8 >= 8'),
                     lineAct('duz_git()'),
                     lineElse(),
                     lineAct('saga_git()')
@@ -105,9 +105,9 @@
                 forkStage(['left', 'straight', 'right'], 'right', [
                     lineIf('2 + 3 == 6'),
                     lineAct('sola_git()'),
-                    lineElif('9 < 4'),
+                    lineElseIf('9 < 4'),
                     lineAct('duz_git()'),
-                    lineElif('2 < 1'),
+                    lineElseIf('2 < 1'),
                     lineAct('sola_git()'),
                     lineElse(),
                     lineAct('saga_git()')
@@ -126,7 +126,7 @@
                     lineIf('10 >= 6'),
                     lineIf('5 != 3', 1),
                     lineAct('sola_git()', 2),
-                    lineElif('7 <= 7', 1),
+                    lineElseIf('7 <= 7', 1),
                     lineAct('duz_git()', 2),
                     lineElse(1),
                     lineAct('saga_git()', 2),

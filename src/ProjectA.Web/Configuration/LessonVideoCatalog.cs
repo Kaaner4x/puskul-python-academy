@@ -27,7 +27,7 @@ public static partial class LessonVideoCatalog
                 key: "v2-combined",
                 version: "V2",
                 title: "Tüm Karar Yapıları (Tek Video)",
-                summary: "if, if / else, if / elif / else ve iç içe if konularının tamamını tek videoda öğren!",
+                summary: "if, if / else, if / else if / else ve iç içe if konularının tamamını tek videoda öğren!",
                 durationLabel: "Eğitim Videosu",
                 rawUrl: rawUrl,
                 autoOpenOnEntry: taskId == 1);
@@ -54,7 +54,7 @@ public static partial class LessonVideoCatalog
             3 => Build(
                 key: "v1-task-3",
                 version: "V1",
-                title: "3. Özet Video: if, elif ve else",
+                title: "3. Özet Video: if, else if ve else",
                 summary: "Koşullar sırayla kontrol edilir; ilk doğru olan yol seçilir.",
                 durationLabel: "Özet Video 3/4",
                 rawUrl: configuration["LessonVideos:V1:Task3"],

@@ -3,7 +3,7 @@
 @{
     int totalTaskCount = ViewData["TotalTaskCount"] as int? ?? 6;
     var lessonVideo = ViewData["LessonVideo"] as LessonVideoInfo;
-    ViewData["Title"] = $"Python Görev {Model.Id}: {Model.Title}";
+    ViewData["Title"] = $"Görev {Model.Id}: {Model.Title}";
     ViewData["IsTaskPage"] = true;
 }
 
@@ -13,14 +13,14 @@
 
 <header class="task-screen-header">
     <div class="task-header-content">
-        <a href="/Akademi" class="task-header-btn task-btn-exit" title="Python Akademi Haritasına Dön" aria-label="Python Akademi Haritasına Dön">
+        <a href="/Akademi" class="task-header-btn task-btn-exit" title="Akademi Haritasına Dön" aria-label="Akademi Haritasına Dön">
             <span class="btn-icon d-sm-none" aria-hidden="true">🗺️</span>
             <span class="btn-icon d-none d-sm-inline" aria-hidden="true">◀</span>
             <span class="btn-text">Akademi</span>
         </a>
 
         <div class="task-mission-pill">
-            <span>🐍 <span class="d-none d-sm-inline">Python </span>@Model.Id / @totalTaskCount</span>
+            <span>🧭 <span class="d-none d-sm-inline">Görev </span>@Model.Id / @totalTaskCount</span>
         </div>
 
         <div class="task-header-actions">
@@ -62,7 +62,7 @@
     <div class="py-academy-shell" id="pyAcademyWorkspace" data-task-id="@Model.Id" data-chapter-id="@Model.ChapterId" data-total-tasks="@totalTaskCount">
         <div id="pyDrawerBackdrop" class="py-drawer-backdrop py-mobile-only" aria-hidden="true"></div>
 
-        <section id="pyEditorDrawer" class="py-panel-card py-editor-panel" aria-label="Python Kod Editörü">
+        <section id="pyEditorDrawer" class="py-panel-card py-editor-panel" aria-label="Kod Editörü">
             <div class="py-panel-head">
                 <div class="d-flex align-items-center gap-2">
                     <button type="button" id="pyCloseDrawerBtn" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold py-mobile-only">🗺️ Harita</button>
@@ -75,11 +75,11 @@
                 </div>
             </div>
 
-            <div id="pyCodeEditorArea" class="py-code-surface" aria-label="Python kod satırları"></div>
+            <div id="pyCodeEditorArea" class="py-code-surface" aria-label="Kod satırları"></div>
 
             <div class="py-bank-wrap">
                 <div class="py-bank-title">🧩 Parçalar</div>
-                <div id="pyTokenBankArea" class="py-token-bank" aria-label="Python kod parçaları"></div>
+                <div id="pyTokenBankArea" class="py-token-bank" aria-label="Kod parçaları"></div>
             </div>
 
             <div class="py-drawer-footer py-mobile-only">
@@ -102,7 +102,7 @@
             <div id="pyTaskInstruction" class="py-instruction-box">@Model.Instruction</div>
 
             <div class="py-stage-wrap">
-                <canvas id="pyGridCanvas" width="480" height="480" aria-label="@Model.Title Python oyun sahnesi"></canvas>
+                <canvas id="pyGridCanvas" width="480" height="480" aria-label="@Model.Title oyun sahnesi"></canvas>
                 <div id="pyMiniSceneArea" class="py-mini-scene-area d-none" aria-label="@Model.Title etkileşimli sahne"></div>
                 <div id="pyStageTransitionBanner" class="py-stage-transition-banner d-none" role="status" aria-live="assertive"></div>
             </div>
@@ -126,7 +126,7 @@
         </div>
         <h2 id="celebrationTitle" class="celebration-title">Tebrikler!</h2>
         <div class="celebration-badge-pill">
-            <span class="celebration-subtitle">Python Görevini Tamamladın!</span>
+            <span class="celebration-subtitle">Görevi Tamamladın!</span>
         </div>
         <div class="celebration-message-box">
             <p class="celebration-desc" id="celebrationDesc">
