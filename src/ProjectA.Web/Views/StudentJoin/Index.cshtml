@@ -32,9 +32,6 @@
         <div class="join-rainbow-bar" aria-hidden="true"></div>
         <div class="join-card-content">
             <div class="text-center mb-4">
-                <span class="badge @(experimentVersion == "V2" ? "bg-info text-dark" : "bg-primary") px-3 py-2 mb-2">
-                    @(experimentVersion == "V2" ? "Versiyon 2" : "Versiyon 1")
-                </span>
                 <h1 class="h2 fw-bold mb-2 join-title">Püskül</h1>
                 <p class="join-tagline mb-0">
                     Kodu oku, doğru yolu tahmin et, <span class="join-highlight">Püskül'ü bayrağa ulaştır!</span>
@@ -43,33 +40,20 @@
 
         @if (activeStudent != null)
         {
-            var activeVerLabel = activeStudent.ExperimentVersion == "V2" ? "Versiyon 2" : "Versiyon 1";
-            var targetVerLabel = experimentVersion == "V2" ? "Versiyon 2" : "Versiyon 1";
-            <div class="alert @(versionMismatch ? "alert-warning" : "alert-info") py-2 px-3 mb-4" role="status">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
-                    <span class="fw-bold">👋 Hoş geldin, @activeStudent.FullName!</span>
-                    <span class="badge @(activeStudent.ExperimentVersion == "V2" ? "bg-info text-dark" : "bg-primary")">
-                        Aktif Oturum: @activeVerLabel
-                    </span>
+            <div class="alert alert-info py-2 px-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+                <div class="small">
+                    <strong>👋 @activeStudent.FullName</strong>
+                    <span class="text-muted ms-1">(@activeStudent.CompletedTaskIds.Count/@totalTaskCount görev)</span>
                 </div>
-                <div class="small mb-2">
-                    <strong>@activeStudent.GradeSection</strong> • <strong>@activeStudent.FieldArea</strong> — <strong>@activeStudent.CompletedTaskIds.Count / @totalTaskCount</strong> görev tamamlandı.
-                </div>
-                @if (versionMismatch)
-                {
-                    <div class="small fw-semibold mb-2">
-                        ⚠️ Şu an <strong>@activeVerLabel</strong> oturumun açık. <strong>@targetVerLabel</strong> sürümüne geçmek için <strong>Yeni Katılımcı</strong> butonuna tıkla veya aşağıdan yeni oturum başlat.
-                    </div>
-                }
-                <div class="d-flex flex-wrap gap-2">
-                    <a href="/Akademi" class="btn btn-sm btn-primary fw-bold px-3">🐍 Kaldığım Yerden Devam Et (@activeVerLabel)</a>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/Akademi" class="btn btn-sm btn-primary fw-bold px-3">Devam Et</a>
                     <form method="post" action="/Katil/Cikis" class="d-inline">
                         @Html.AntiForgeryToken()
                         @if (versionMismatch)
                         {
                             <input type="hidden" name="returnVersion" value="@experimentVersion" />
                         }
-                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold px-3">Yeni Katılımcı</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary fw-bold px-2">Yeni Katılımcı</button>
                     </form>
                 </div>
             </div>
@@ -107,11 +91,8 @@
             </div>
 
             <div class="mb-4">
-                <label for="fieldInput" class="form-label fw-bold small mb-1">Alan</label>
-                <div id="fieldHelpText" class="form-text small text-muted mt-0 mb-2">
-                    BİLSEM'de kayıtlı olduğun alanı seçebilir, standart okul öğrencisiysen <strong>Genel Yetenek</strong> veya <strong>Farklı bir alan</strong> seçeneğini kullanabilirsin.
-                </div>
-                <select id="fieldInput" name="fieldArea" required class="form-select form-select-lg" data-custom-target="customFieldWrap" aria-describedby="fieldHelpText">
+                <label for="fieldInput" class="form-label fw-bold small mb-2">Alan</label>
+                <select id="fieldInput" name="fieldArea" required class="form-select form-select-lg" data-custom-target="customFieldWrap">
                     <option value="" disabled selected="@(string.IsNullOrEmpty(selectedField))">Alan seç...</option>
                     @foreach (var field in fieldOptions)
                     {

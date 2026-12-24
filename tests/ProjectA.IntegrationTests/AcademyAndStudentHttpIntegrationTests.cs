@@ -195,7 +195,9 @@ public sealed class AcademyAndStudentHttpIntegrationTests
             Assert.DoesNotContain(setCookies, c => c.Contains("puskul_exp_ver=V2", StringComparison.OrdinalIgnoreCase));
         }
         string v2VisitHtml = await v2Visit.Content.ReadAsStringAsync();
-        Assert.Contains("Aktif Oturum: Versiyon 1", v2VisitHtml);
+        Assert.Contains("Mert V1", v2VisitHtml);
+        Assert.DoesNotContain("Versiyon 1", v2VisitHtml);
+        Assert.DoesNotContain("Versiyon 2", v2VisitHtml);
         Assert.Contains("name=\"returnVersion\" value=\"V2\"", v2VisitHtml);
 
         // Failed POST /Katil with experimentVersion=V2 must NOT overwrite active V1 student's cookie and must keep active session notice
@@ -215,7 +217,9 @@ public sealed class AcademyAndStudentHttpIntegrationTests
             Assert.DoesNotContain(invalidSetCookies, c => c.Contains("puskul_exp_ver=V2", StringComparison.OrdinalIgnoreCase));
         }
         string invalidJoinHtml = await invalidJoinResp.Content.ReadAsStringAsync();
-        Assert.Contains("Aktif Oturum: Versiyon 1", invalidJoinHtml);
+        Assert.Contains("Mert V1", invalidJoinHtml);
+        Assert.DoesNotContain("Versiyon 1", invalidJoinHtml);
+        Assert.DoesNotContain("Versiyon 2", invalidJoinHtml);
         Assert.Contains("name=\"returnVersion\" value=\"V2\"", invalidJoinHtml);
 
         // Active V1 student still gets V1 video on Task 1
