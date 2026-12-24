@@ -321,7 +321,7 @@ public sealed class PostgresRepositoryIntegrationTests
         int? studentId = null;
         try
         {
-            var joined = studentService.StartResearchSession($"PG Öğrenci {suffix}", "7. Sınıf", "Genel Yetenek");
+            var joined = studentService.StartResearchSession($"PG Ogr {suffix}", "7. Sınıf", "Genel Yetenek");
             Assert.True(joined.Success);
             Assert.NotNull(joined.Data);
             studentId = joined.Data!.StudentId;
@@ -377,7 +377,7 @@ public sealed class PostgresRepositoryIntegrationTests
             using var joinContent = new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = token,
-                ["fullName"] = $"PG HTTP Ogrenci {suffix}",
+                ["fullName"] = $"PG Web {suffix}",
                 ["gradeSection"] = "6. Sınıf",
                 ["fieldArea"] = "Genel Yetenek"
             });
