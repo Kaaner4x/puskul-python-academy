@@ -7,12 +7,12 @@
 
     var nodeThemes = new (string Bg, string Shade)[]
     {
-        ("linear-gradient(135deg, #6A3A9A, #9333EA)", "#4E2776"),
-        ("linear-gradient(135deg, #FF1A7A, #FF6A8A)", "#C9125F"),
-        ("linear-gradient(135deg, #0284C7, #06B6D4)", "#035A87"),
-        ("linear-gradient(135deg, #0F9D76, #10B981)", "#0A7A5B"),
-        ("linear-gradient(135deg, #D97706, #F59E0B)", "#92400E"),
-        ("linear-gradient(135deg, #7C3AED, #EC4899)", "#5B21B6")
+        ("var(--rs-violet)", "var(--rs-violet-dark)"),
+        ("var(--rs-neon)", "var(--rs-neon-dark)"),
+        ("var(--bs-info)", "#035A87"),
+        ("var(--success)", "var(--success-dark)"),
+        ("var(--warning)", "#8F4500"),
+        ("var(--rs-plum)", "var(--rs-ink)")
     };
 
     var biomeSections = new[]
@@ -34,6 +34,14 @@
     </a>
 
     <div id="classroomBannerSlot" class="classroom-banner-slot d-none"></div>
+
+    @if (ViewData["HasActiveStudent"] as bool? != true)
+    {
+        <div id="guestJoinBanner" class="guest-join-banner" role="region" aria-label="Katılım hatırlatması">
+            <span class="guest-join-text">👋 Misafir olarak geziyorsun. İlerlemenin kaydedilmesi için hızlıca katılabilirsin.</span>
+            <a href="/Katil" class="guest-join-cta">🚀 Forma Katıl</a>
+        </div>
+    }
 
     @if (biomeSections.Count > 1)
     {

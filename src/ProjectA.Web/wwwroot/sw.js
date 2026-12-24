@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'puskul-python-pwa-v51';
+const CACHE_VERSION = 'puskul-python-pwa-v54';
 const OFFLINE_URL = '/offline.html';
 
 const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/v1', '/v2', '/akademi', '/academy', '/api/', '/videos/'];
@@ -33,7 +33,6 @@ const PRECACHE_ASSETS = [
     '/js/python-academy/python-code-glossary.js',
     '/js/python-academy/python-slot-editor.js',
     '/js/python-academy/python-ast-runner.js',
-    '/js/python-academy/python-puskul-guide.js',
     '/js/python-academy/python-academy-ui.js',
     '/js/python-academy/python-academy-controller.js',
     '/js/python-academy/lesson-video-player.js',

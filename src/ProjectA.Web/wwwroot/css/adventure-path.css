@@ -10,8 +10,57 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: #F4F2F8;
+  background: var(--bg-app);
   user-select: none;
+}
+
+/* MİSAFİR KULLANICI KATILIM HATIRLATMA BANDI */
+.guest-join-banner {
+  position: relative;
+  z-index: 39;
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px 136px;
+  background: var(--card-bg);
+  border-bottom: 2px solid var(--card-border);
+  box-sizing: border-box;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.guest-join-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.8rem;
+  border-radius: var(--radius-lg);
+  background: var(--primary);
+  border: 2px solid var(--primary-dark);
+  color: var(--card-bg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  text-decoration: none;
+  box-shadow: 0 2px 0 var(--primary-dark);
+}
+
+.guest-join-cta:hover {
+  background: var(--primary-dark);
+  color: var(--card-bg);
+}
+
+@media (max-width: 575.98px) {
+  .guest-join-banner {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 8px 66px;
+    justify-content: flex-start;
+    font-size: 0.78rem;
+  }
 }
 
 /* SINIF DUYURU / HEDEF ŞERİDİ (ÜSTTE AKIŞTA — BÖLÜM BAŞLIĞIYLA ÇAKIŞMAZ) */
@@ -43,28 +92,28 @@
   gap: 0.45rem;
   min-height: 42px;
   padding: 0.4rem 0.9rem;
-  border-radius: 8px;
-  background: #FFFFFF;
-  border: 2px solid #B8B0C8;
-  color: #241A32;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2px solid var(--card-border);
+  color: var(--text-main);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 0.86rem;
   text-decoration: none;
-  box-shadow: 0 3px 0 #B8B0C8;
+  box-shadow: var(--shadow-md);
   transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
 .panorama-home-btn:hover {
-  background: #6A3A9A;
-  border-color: #4E2776;
-  color: #FFFFFF;
-  box-shadow: 0 3px 0 #4E2776;
+  background: var(--primary);
+  border-color: var(--primary-dark);
+  color: var(--card-bg);
+  box-shadow: 0 3px 0 var(--primary-dark);
 }
 
 .panorama-home-btn:active {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 #4E2776;
+  box-shadow: 0 1px 0 var(--primary-dark);
 }
 
 /* SAĞ / SOL BÖLÜM GEÇİŞ OKLARI */
@@ -74,10 +123,10 @@
   z-index: 38;
   width: 46px;
   height: 46px;
-  border-radius: 10px;
-  border: 2px solid #B8B0C8;
-  background: #FFFFFF;
-  color: #241A32;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
   font-size: 1.75rem;
   font-weight: 800;
   line-height: 1;
@@ -85,7 +134,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 0 #B8B0C8;
+  box-shadow: var(--shadow-md);
   transition: opacity 0.18s ease, background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
 }
 
@@ -236,19 +285,15 @@
 
 .panorama-biome-meadow,
 .panorama-biome-crystal {
-  background:
-    radial-gradient(circle at 14% 22%, rgba(147, 51, 234, 0.12) 0%, transparent 42%),
-    radial-gradient(circle at 86% 78%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
-    radial-gradient(circle at 80% 18%, rgba(236, 72, 153, 0.11) 0%, transparent 38%),
-    linear-gradient(145deg, #F5F0FF 0%, #FCE8F4 52%, #E8F4FE 100%);
+  background: var(--bg-app);
 }
 
 .panorama-biome-forest {
-  background: linear-gradient(135deg, #CCFBF1 0%, #BAE6FD 52%, #E0E7FF 100%);
+  background: var(--bg-app);
 }
 
 .panorama-biome-castle {
-  background: linear-gradient(135deg, #DDD6FE 0%, #FBCFE8 52%, #FDE68A 100%);
+  background: var(--bg-app);
 }
 
 /* KOMPAKT BÖLÜM BAŞLIĞI */
@@ -268,11 +313,10 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 1.2rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
-  border: 2px solid rgba(106, 58, 154, 0.45);
-  box-shadow: 0 4px 0 rgba(78, 39, 118, 0.28), 0 12px 28px rgba(78, 39, 118, 0.10);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 2px solid var(--primary);
+  box-shadow: 0 3px 0 var(--primary-dark);
   max-width: 100%;
 }
 
@@ -913,7 +957,7 @@
   .chapter-header-card {
     padding: 0.34rem 0.7rem;
     gap: 0.45rem;
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .panorama-gate-icon {
@@ -971,8 +1015,17 @@
     grid-row: var(--m-row);
   }
 
-  /* Mobilde sadece numara + ikon: metin etiketi gizlenir */
+  /* Mobilde 2x3 geniş yerleşimde kısa görev başlığını göster, ikincil kavram etiketini gizle */
   .panorama-node-label {
+    display: block;
+    font-size: 0.76rem;
+    line-height: 1.2;
+    max-width: 124px;
+    text-align: center;
+    margin-top: 0.25rem;
+  }
+
+  .panorama-node-concept {
     display: none;
   }
 

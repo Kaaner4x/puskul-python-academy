@@ -31,8 +31,13 @@ public class AcademyController : Controller
     public IActionResult Index()
     {
         var tasks = _curriculumService.GetAllTasks();
+        int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
+        bool hasActiveStudent = activeStudentId.HasValue
+            && _studentService?.GetStudentState(activeStudentId.Value) != null;
+
         ViewData["TotalTaskCount"] = _curriculumService.GetTotalTaskCount();
         ViewData["ServerMaxUnlocked"] = GetMaxUnlockedTaskIdForCurrentVisitor();
+        ViewData["HasActiveStudent"] = hasActiveStudent;
         return View(tasks);
     }
 

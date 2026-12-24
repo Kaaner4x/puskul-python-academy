@@ -589,93 +589,14 @@ async function main() {
         assert(loveBootCount === 1, `Expected window.Love to be invoked once on DOMContentLoaded, got ${loveBootCount}`);
     });
 
-    // 12. Regression: Task 1 PuskulGuide keeps Predict Mode intact and live demo selects 'left'
-    await check('Regression: Task 1 PuskulGuide preserves predictMode across reset and live demo wins', async () => {
-        const guideSrc = fs.readFileSync(path.join(PY_DIR, 'python-puskul-guide.js'), 'utf8');
-        assert(!guideSrc.includes('#pyPredictArea'), 'python-puskul-guide.js must not reference non-existent #pyPredictArea');
-
-        const makeEl = (tag) => {
-            const el = {
-                tagName: tag.toUpperCase(),
-                id: '',
-                className: '',
-                textContent: '',
-                children: [],
-                parentNode: null,
-                style: {},
-                classList: {
-                    add() {},
-                    remove() {},
-                    toggle() {},
-                    contains() { return false; }
-                },
-                setAttribute() {},
-                addEventListener() {},
-                appendChild(child) {
-                    child.parentNode = el;
-                    el.children.push(child);
-                    return child;
-                },
-                removeChild(child) {
-                    const idx = el.children.indexOf(child);
-                    if (idx >= 0) el.children.splice(idx, 1);
-                    child.parentNode = null;
-                }
-            };
-            return el;
-        };
-
-        const eng = new PathForkEngine('pyMiniSceneArea');
-        eng.loadLevel(PYTHON_CH1_LEVELS[1], 0);
-        eng.enablePredictMode(() => {});
-
-        const fakeDoc = {
-            body: makeEl('body'),
-            querySelector() { return null; },
-            querySelectorAll() { return []; },
-            createElement(tag) { return makeEl(tag); }
-        };
-        const fakeWin = { innerWidth: 1280, setTimeout: (fn) => { fn(); return 1; } };
-        const guideCtx = { window: fakeWin, document: fakeDoc, localStorage: { getItem: () => null, setItem() {} }, console };
-        vm.createContext(guideCtx);
-        vm.runInContext(guideSrc, guideCtx);
-
-        let demoResult = null;
-        const fakeController = {
-            taskId: 1,
-            mode: 'predict',
-            world: eng,
-            stageSnapshot: eng.getSnapshot(),
-            editor: { clear() {} },
-            stopProgram() {},
-            _bindPredictMode() { eng.enablePredictMode(() => {}); },
-            _updateStatus() {},
-            _setDrawerOpen() {},
-            async runProgram(opts) {
-                const pred = eng.getPrediction();
-                assert(opts && opts.isDemo === true, 'Guide must call runProgram({ isDemo: true })');
-                assert(pred && pred.branch === 'left', `Expected guide demo to select 'left', got ${JSON.stringify(pred)}`);
-                const codeLines = renderLinesFromParts(PYTHON_CH1_LEVELS[1].stages[0].lines);
-                const runner = new PythonAstRunner(eng, { stepDelayMs: 0 });
-                demoResult = await runner.run(codeLines, {
-                    instant: true,
-                    predictCheck: (w) => w.matchesPrediction(pred) ? { status: 'stage_won' } : { status: 'failed', reason: 'wrongPrediction' }
-                });
-                return demoResult;
-            }
-        };
-
-        const guide = new fakeWin.PuskulGuide(fakeController);
-        guide.start(true);
-        assert(eng.predictMode === true, 'PuskulGuide.start() must preserve world.predictMode === true');
-
-        const demoStep = guide.steps.find((s) => s.autoDemo);
-        await guide._runLiveDemo(demoStep, null);
-        assert(demoResult && demoResult.status === 'stage_won', `Expected guide live demo to win, got ${JSON.stringify(demoResult)}`);
-
-        guide.close(true);
-        assert(eng.predictMode === true, 'PuskulGuide.close(true) must preserve world.predictMode === true');
-        assert(eng.getPrediction() === null, 'PuskulGuide.close(true) must clear demo prediction for student');
+    // 12. Regression: Task 1 removes PuskulGuide overlay so Education Video opens cleanly without clash
+    await check('Regression: Task 1 omits PuskulGuide button/script while keeping Education Video modal', () => {
+        const taskViewSrc = fs.readFileSync(path.join(ROOT, 'src', 'ProjectA.Web', 'Views', 'Academy', 'Task.cshtml'), 'utf8');
+        const ctrlSrc = fs.readFileSync(path.join(PY_DIR, 'python-academy-controller.js'), 'utf8');
+        assert(!taskViewSrc.includes('pyGuideReplayBtn'), 'Task.cshtml must not render #pyGuideReplayBtn');
+        assert(!taskViewSrc.includes('python-puskul-guide.js'), 'Task.cshtml must not load python-puskul-guide.js');
+        assert(!ctrlSrc.includes('window.PuskulGuide'), 'python-academy-controller.js must not instantiate PuskulGuide');
+        assert(taskViewSrc.includes('id="lessonVideoModal"'), 'Task.cshtml must keep #lessonVideoModal');
     });
 
     // 13. LessonVideoPlayer: V1/V2 auto-open, skip/Escape close, sessionStorage tracking, YouTube iframe cleanup
@@ -737,6 +658,117 @@ async function main() {
         assert(!modal.classList.contains('d-none'), 'Header replay button must reopen modal');
         (docListeners.keydown || []).forEach((fn) => fn({ key: 'Escape' }));
         assert(modal.classList.contains('d-none'), 'Escape key must close open video modal');
+    });
+
+    // 13b. LessonVideoPlayer MP4 mode: loader lifecycle (preload=metadata), chapter seek + deferred seek before metadata, timeupdate sync
+    await check('LessonVideoPlayer (MP4): loader does not stall on readyState=1, deferred chapter seek & timeupdate work', () => {
+        const videoSrc = fs.readFileSync(LESSON_VIDEO_JS_PATH, 'utf8');
+        const makeMockEl = (id, initClasses = [], dataset = {}) => {
+            const cls = new Set(initClasses);
+            const attrs = {};
+            const listeners = {};
+            return {
+                id,
+                dataset,
+                textContent: '',
+                classList: {
+                    add: (...c) => c.forEach((x) => cls.add(x)),
+                    remove: (...c) => c.forEach((x) => cls.delete(x)),
+                    toggle: (c, force) => {
+                        if (force === undefined) cls.has(c) ? cls.delete(c) : cls.add(c);
+                        else if (force) cls.add(c);
+                        else cls.delete(c);
+                    },
+                    contains: (c) => cls.has(c)
+                },
+                setAttribute: (k, v) => { attrs[k] = String(v); },
+                getAttribute: (k) => attrs[k] ?? null,
+                addEventListener: (ev, fn) => { (listeners[ev] ||= []).push(fn); },
+                trigger: (ev, arg = {}) => (listeners[ev] || []).forEach((fn) => fn(arg)),
+                focus: () => {}
+            };
+        };
+
+        const ch0 = makeMockEl('ch0', ['lesson-video-chapter-btn', 'is-active'], { chapterSeconds: '0' });
+        const ch1 = makeMockEl('ch1', ['lesson-video-chapter-btn'], { chapterSeconds: '33' });
+        const ch2 = makeMockEl('ch2', ['lesson-video-chapter-btn'], { chapterSeconds: '68' });
+        const ch3 = makeMockEl('ch3', ['lesson-video-chapter-btn'], { chapterSeconds: '104' });
+        const chapterBtns = [ch0, ch1, ch2, ch3];
+
+        const modal = makeMockEl('lessonVideoModal', ['d-none'], { videoKey: 'v2-combined', videoAutoOpen: 'true', videoKind: 'mp4' });
+        modal.querySelectorAll = (sel) => (sel === '.lesson-video-chapter-btn' ? chapterBtns : []);
+        const openBtn = makeMockEl('lessonVideoOpenBtn');
+        const closeBtn = makeMockEl('lessonVideoCloseBtn');
+        const skipBtn = makeMockEl('lessonVideoSkipBtn');
+        skipBtn.textContent = '⏭️ Videoyu Atla / Göreve Başla';
+        const loader = makeMockEl('lessonVideoLoader', ['d-none']);
+        const nativeVideo = makeMockEl('lessonVideoNative');
+        nativeVideo.readyState = 1; // HAVE_METADATA (preload="metadata" resting state)
+        nativeVideo.paused = true;
+        nativeVideo.currentTime = 0;
+        let loadCalls = 0;
+        let playCalls = 0;
+        nativeVideo.load = () => { loadCalls++; };
+        nativeVideo.play = () => { playCalls++; nativeVideo.paused = false; return Promise.resolve(); };
+        nativeVideo.pause = () => { nativeVideo.paused = true; };
+
+        const map = {
+            lessonVideoModal: modal,
+            lessonVideoOpenBtn: openBtn,
+            lessonVideoCloseBtn: closeBtn,
+            lessonVideoSkipBtn: skipBtn,
+            lessonVideoLoader: loader,
+            lessonVideoNative: nativeVideo
+        };
+
+        const store = new Map();
+        const sandbox = {
+            document: {
+                readyState: 'complete',
+                getElementById: (id) => map[id] || null,
+                addEventListener: () => {}
+            },
+            sessionStorage: {
+                getItem: (k) => store.get(k) ?? null,
+                setItem: (k, v) => store.set(k, String(v))
+            },
+            window: {},
+            console
+        };
+        vm.runInNewContext(videoSrc, sandbox);
+
+        // Auto-open with readyState=1 (HAVE_METADATA) & paused must NOT leave loader stuck visible
+        assert(!modal.classList.contains('d-none'), 'V2 modal must auto-open');
+        assert(loader.classList.contains('d-none'), 'Loader must stay hidden when paused video already has readyState=1 (HAVE_METADATA)');
+
+        // Waiting/buffering shows loader; playing hides it
+        nativeVideo.trigger('waiting');
+        assert(!loader.classList.contains('d-none'), 'waiting event must show loader');
+        nativeVideo.trigger('playing');
+        assert(loader.classList.contains('d-none'), 'playing event must hide loader');
+
+        // Clicking chapter while readyState >= 1 seeks immediately
+        ch2.trigger('click');
+        assert.equal(nativeVideo.currentTime, 68, 'Chapter 3 click must seek to 68s');
+        assert(ch2.classList.contains('is-active') && ch2.getAttribute('aria-pressed') === 'true', 'Chapter 3 must be active');
+        assert(!ch0.classList.contains('is-active') && ch0.getAttribute('aria-pressed') === 'false', 'Chapter 1 must deactivate');
+
+        // timeupdate syncs active chapter
+        nativeVideo.currentTime = 110;
+        nativeVideo.trigger('timeupdate');
+        assert(ch3.classList.contains('is-active') && ch3.getAttribute('aria-pressed') === 'true', 'timeupdate at 110s must activate Chapter 4');
+
+        // Clicking chapter while readyState === 0 defers seek until loadedmetadata
+        nativeVideo.readyState = 0;
+        nativeVideo.currentTime = 0;
+        ch1.trigger('click');
+        assert(!loader.classList.contains('d-none'), 'Pre-metadata chapter click must show loader');
+        assert.equal(loadCalls, 1, 'Pre-metadata chapter click must call load()');
+        nativeVideo.readyState = 1;
+        nativeVideo.trigger('loadedmetadata');
+        assert(loader.classList.contains('d-none'), 'loadedmetadata must hide loader');
+        assert.equal(nativeVideo.currentTime, 33, 'Deferred seek must apply target chapter time (33s) on loadedmetadata');
+        assert(playCalls >= 2, 'Chapter clicks must invoke play()');
     });
 
     // 14. Regression: Full PythonAcademyController completion flow opens celebrationModal on ALL 6 tasks

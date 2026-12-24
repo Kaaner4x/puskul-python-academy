@@ -149,6 +149,110 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         string v2Html = await v2Task1.Content.ReadAsStringAsync();
         Assert.Contains("data-video-key=\"v2-combined\"", v2Html);
         Assert.Contains("data-video-auto-open=\"true\"", v2Html);
+        Assert.Contains("data-chapter-seconds=\"0\"", v2Html);
+        Assert.Contains("data-chapter-seconds=\"33\"", v2Html);
+        Assert.Contains("data-chapter-seconds=\"68\"", v2Html);
+        Assert.Contains("data-chapter-seconds=\"104\"", v2Html);
+        Assert.Contains("aria-pressed=\"true\"", v2Html);
+        Assert.Contains("id=\"lessonVideoLoader\"", v2Html);
+        Assert.DoesNotContain("pyGuideReplayBtn", v2Html);
+        Assert.DoesNotContain("İpucu Turu", v2Html);
+    }
+
+    [Fact]
+    public async Task VersionMismatch_ActiveV1StudentVisitingV2_DoesNotOverwriteCookieAndShowsMismatchNotice()
+    {
+        using var factory = new PuskulWebApplicationFactory();
+        using var client = factory.CreateHttpsClient(allowAutoRedirect: false);
+
+        // Guest on /Akademi sees guestJoinBanner
+        using var guestAcademy = await client.GetAsync("/Akademi");
+        string guestHtml = await guestAcademy.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"guestJoinBanner\"", guestHtml);
+
+        // Join as V1 student
+        string v1Token = await AntiforgeryTestHelper.FetchVerificationTokenAsync(client, "/v1");
+        using var joinV1 = await client.PostAsync("/Katil", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = v1Token,
+            ["fullName"] = "Mert V1",
+            ["gradeSection"] = "6. Sınıf",
+            ["fieldArea"] = "Genel Yetenek",
+            ["experimentVersion"] = "V1"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, joinV1.StatusCode);
+
+        // Logged-in student on /Akademi does NOT see guestJoinBanner
+        using var studentAcademy = await client.GetAsync("/Akademi");
+        string studentAcademyHtml = await studentAcademy.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("id=\"guestJoinBanner\"", studentAcademyHtml);
+
+        // Active V1 student visits /v2 -> must NOT overwrite version cookie and must render mismatch warning
+        using var v2Visit = await client.GetAsync("/v2");
+        Assert.Equal(HttpStatusCode.OK, v2Visit.StatusCode);
+        if (v2Visit.Headers.TryGetValues("Set-Cookie", out var setCookies))
+        {
+            Assert.DoesNotContain(setCookies, c => c.Contains("puskul_exp_ver=V2", StringComparison.OrdinalIgnoreCase));
+        }
+        string v2VisitHtml = await v2Visit.Content.ReadAsStringAsync();
+        Assert.Contains("Aktif Oturum: Versiyon 1", v2VisitHtml);
+        Assert.Contains("name=\"returnVersion\" value=\"V2\"", v2VisitHtml);
+
+        // Failed POST /Katil with experimentVersion=V2 must NOT overwrite active V1 student's cookie and must keep active session notice
+        string invalidPostToken = await AntiforgeryTestHelper.FetchVerificationTokenAsync(client, "/v2");
+        using var invalidJoinResp = await client.PostAsync("/Katil", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = invalidPostToken,
+            ["fullName"] = "Mert V2 Deneme",
+            ["gradeSection"] = "__other__",
+            ["customGrade"] = "",
+            ["fieldArea"] = "Genel Yetenek",
+            ["experimentVersion"] = "V2"
+        }));
+        Assert.Equal(HttpStatusCode.OK, invalidJoinResp.StatusCode);
+        if (invalidJoinResp.Headers.TryGetValues("Set-Cookie", out var invalidSetCookies))
+        {
+            Assert.DoesNotContain(invalidSetCookies, c => c.Contains("puskul_exp_ver=V2", StringComparison.OrdinalIgnoreCase));
+        }
+        string invalidJoinHtml = await invalidJoinResp.Content.ReadAsStringAsync();
+        Assert.Contains("Aktif Oturum: Versiyon 1", invalidJoinHtml);
+        Assert.Contains("name=\"returnVersion\" value=\"V2\"", invalidJoinHtml);
+
+        // Active V1 student still gets V1 video on Task 1
+        using var task1Resp = await client.GetAsync("/Akademi/Gorev/sadece-if");
+        string task1Html = await task1Resp.Content.ReadAsStringAsync();
+        Assert.Contains("data-video-key=\"v1-task-1\"", task1Html);
+        Assert.DoesNotContain("id=\"pyAssessmentBanner\"", task1Html);
+
+        // Leaving with returnVersion=V2 redirects cleanly to /v2
+        string leaveToken = await AntiforgeryTestHelper.FetchVerificationTokenAsync(client, "/v2");
+        using var leaveResp = await client.PostAsync("/Katil/Cikis", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = leaveToken,
+            ["returnVersion"] = "V2"
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, leaveResp.StatusCode);
+        Assert.Equal("/v2", leaveResp.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task AssessmentTasks_RenderAssessmentBanner_AndHideVideoModal()
+    {
+        using var factory = new PuskulWebApplicationFactory();
+        using var client = factory.CreateHttpsClient(allowAutoRedirect: false);
+
+        for (int taskId = 1; taskId <= 4; taskId++)
+        {
+            using var completeResp = await client.PostAsJsonAsync("/api/academy/complete", new { taskId });
+            Assert.Equal(HttpStatusCode.OK, completeResp.StatusCode);
+        }
+
+        using var task5Resp = await client.GetAsync("/Akademi/Gorev/karma-degerlendirme-1");
+        Assert.Equal(HttpStatusCode.OK, task5Resp.StatusCode);
+        string task5Html = await task5Resp.Content.ReadAsStringAsync();
+        Assert.Contains("id=\"pyAssessmentBanner\"", task5Html);
+        Assert.Contains("Değerlendirme Bölümü", task5Html);
+        Assert.DoesNotContain("id=\"lessonVideoModal\"", task5Html);
     }
 
     [Fact]

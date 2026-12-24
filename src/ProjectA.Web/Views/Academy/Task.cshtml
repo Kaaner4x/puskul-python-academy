@@ -31,13 +31,6 @@
                     <span class="d-none d-md-inline">Eğitim Videosu</span>
                 </button>
             }
-            @if (Model.Id == 1)
-            {
-                <button id="pyGuideReplayBtn" class="task-header-btn" type="button" title="Püskül Anlatsın ve Göstersin">
-                    <span>🎬</span>
-                    <span class="d-none d-md-inline">Püskül Anlatsın</span>
-                </button>
-            }
             @if (!string.IsNullOrEmpty(Model.PreviousSlug))
             {
                 <a href="/Akademi/Gorev/@Model.PreviousSlug" class="task-header-btn" title="Önceki Görev" aria-label="Önceki Görev">
@@ -98,6 +91,14 @@
             <div class="py-mobile-objective py-mobile-only" aria-label="Görev Başlığı">
                 <span>@Model.Icon @Model.Title</span>
             </div>
+
+            @if (Model.Id >= 5)
+            {
+                <div id="pyAssessmentBanner" class="py-assessment-banner" role="note">
+                    <span>🏁</span>
+                    <span><strong>Değerlendirme Bölümü:</strong> Video ve ipucu kapalı, öğrendiklerini test etme zamanı!</span>
+                </div>
+            }
 
             <div id="pyTaskInstruction" class="py-instruction-box">@Model.Instruction</div>
 
@@ -186,6 +187,10 @@
             <div class="lesson-video-frame-wrap">
                 @if (lessonVideo.SourceKind == "mp4" && !string.IsNullOrWhiteSpace(lessonVideo.SourceUrl))
                 {
+                    <div id="lessonVideoLoader" class="lesson-video-loader d-none" role="status" aria-live="polite">
+                        <span class="lesson-video-spinner" aria-hidden="true"></span>
+                        <span>Video yükleniyor...</span>
+                    </div>
                     <video id="lessonVideoNative" class="lesson-video-media" controls playsinline preload="metadata" src="@lessonVideo.SourceUrl"></video>
                 }
                 else if (lessonVideo.SourceKind == "youtube" && !string.IsNullOrWhiteSpace(lessonVideo.SourceUrl))
@@ -208,6 +213,23 @@
                 }
             </div>
 
+            @if (lessonVideo.SourceKind == "mp4" && lessonVideo.Chapters is { Count: > 0 })
+            {
+                <div class="lesson-video-chapters" role="group" aria-label="Video konu başlıkları">
+                    @for (int i = 0; i < lessonVideo.Chapters.Count; i++)
+                    {
+                        var chapter = lessonVideo.Chapters[i];
+                        <button type="button"
+                                class="lesson-video-chapter-btn @(i == 0 ? "is-active" : "")"
+                                data-chapter-seconds="@chapter.StartSeconds"
+                                aria-pressed="@(i == 0 ? "true" : "false")">
+                            <span class="lesson-video-chapter-time">@chapter.TimestampLabel</span>
+                            <span class="lesson-video-chapter-label">@chapter.Label</span>
+                        </button>
+                    }
+                </div>
+            }
+
             <div class="lesson-video-footer">
                 <button type="button" id="lessonVideoSkipBtn" class="btn-fun btn-primary-fun px-4 py-2 fw-bold">
                     ⏭️ Videoyu Atla / Göreve Başla
@@ -224,7 +246,6 @@
     <script src="~/js/python-academy/python-code-glossary.js" asp-append-version="true"></script>
     <script src="~/js/python-academy/python-slot-editor.js" asp-append-version="true"></script>
     <script src="~/js/python-academy/python-ast-runner.js" asp-append-version="true"></script>
-    <script src="~/js/python-academy/python-puskul-guide.js" asp-append-version="true"></script>
     <script src="~/js/python-academy/python-academy-ui.js" asp-append-version="true"></script>
     <script src="~/js/python-academy/python-academy-controller.js" asp-append-version="true"></script>
     <script src="~/js/python-academy/lesson-video-player.js" asp-append-version="true"></script>

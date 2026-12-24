@@ -140,6 +140,8 @@
                         ? window.AcademyProgress.getProgress().completed.length
                         : totalTasks;
                     desc.textContent = `🏆 Final Karnesi: ${completedCount} / ${totalTasks} görev tamamlandı! Öğrenme (Görev 1–4) ve Karma Değerlendirme (Görev 5–6) aşamalarını başarıyla bitirdin!`;
+                } else if (ctrl.taskId === 4) {
+                    desc.textContent = 'Harika! Öğrenme bölümünü (Görev 1–4) bitirdin. 🏁 Değerlendirme Bölümü (Görev 5–6): Video ve ipucu kapalı, öğrendiklerini test etme zamanı!';
                 } else {
                     desc.textContent = 'Süpersin! Kodun hatasız çalıştı, bir sonraki bölüme geçebilirsin!';
                 }

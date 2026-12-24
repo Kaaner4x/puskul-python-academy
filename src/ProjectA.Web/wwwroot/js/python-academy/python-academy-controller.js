@@ -85,15 +85,6 @@
             this._bindEvents();
             this._syncBadges();
             this._showInitialStatus();
-
-            if (window.PuskulGuide && this.taskId === 1) {
-                this.guide = new window.PuskulGuide(this);
-                const replayBtn = document.getElementById('pyGuideReplayBtn');
-                if (replayBtn) {
-                    replayBtn.addEventListener('click', () => this.guide.start(true));
-                }
-                this.guide.maybeAutoStart();
-            }
         }
 
         _showInitialStatus() {
@@ -144,6 +135,7 @@
                 this.glossaryBtn.classList.add('d-none');
             }
             if (this.mode === 'predict') {
+                if (this.workspaceRoot) this.workspaceRoot.classList.add('is-predict-mode');
                 if (this.runBtn) this.runBtn.textContent = '🔮 Kontrol Et';
                 if (this.drawerRunBtn) this.drawerRunBtn.textContent = '🔮 Kontrol Et';
                 if (this.undoBtn) this.undoBtn.classList.add('d-none');

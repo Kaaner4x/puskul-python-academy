@@ -3,6 +3,11 @@ using Microsoft.Extensions.Configuration;
 
 namespace ProjectA.Web.Configuration;
 
+public sealed record LessonVideoChapter(
+    string Label,
+    int StartSeconds,
+    string TimestampLabel);
+
 public sealed record LessonVideoInfo(
     string Key,
     string Version,
@@ -11,10 +16,19 @@ public sealed record LessonVideoInfo(
     string DurationLabel,
     string? SourceUrl,
     string SourceKind, // "placeholder" | "mp4" | "youtube"
-    bool AutoOpenOnEntry);
+    bool AutoOpenOnEntry,
+    IReadOnlyList<LessonVideoChapter>? Chapters = null);
 
 public static partial class LessonVideoCatalog
 {
+    private static readonly IReadOnlyList<LessonVideoChapter> V2Chapters =
+    [
+        new("1. Sadece if", 0, "0:00"),
+        new("2. if / else", 33, "0:33"),
+        new("3. if / else if / else", 68, "1:08"),
+        new("4. İç İçe if", 104, "1:44")
+    ];
+
     public static LessonVideoInfo? GetVideoForTask(IConfiguration configuration, string experimentVersion, int taskId)
     {
         bool isV2 = string.Equals(experimentVersion, "V2", StringComparison.OrdinalIgnoreCase);
@@ -30,7 +44,8 @@ public static partial class LessonVideoCatalog
                 summary: "if, if / else, if / else if / else ve iç içe if konularının tamamını tek videoda öğren!",
                 durationLabel: "Eğitim Videosu",
                 rawUrl: rawUrl,
-                autoOpenOnEntry: taskId == 1);
+                autoOpenOnEntry: taskId == 1,
+                chapters: V2Chapters);
         }
 
         return taskId switch
@@ -78,21 +93,22 @@ public static partial class LessonVideoCatalog
         string summary,
         string durationLabel,
         string? rawUrl,
-        bool autoOpenOnEntry)
+        bool autoOpenOnEntry,
+        IReadOnlyList<LessonVideoChapter>? chapters = null)
     {
         string trimmed = (rawUrl ?? string.Empty).Trim();
         if (string.IsNullOrEmpty(trimmed))
         {
-            return new LessonVideoInfo(key, version, title, summary, durationLabel, null, "placeholder", autoOpenOnEntry);
+            return new LessonVideoInfo(key, version, title, summary, durationLabel, null, "placeholder", autoOpenOnEntry, chapters);
         }
 
         string? youtubeEmbed = TryNormalizeYouTubeEmbedUrl(trimmed);
         if (youtubeEmbed != null)
         {
-            return new LessonVideoInfo(key, version, title, summary, durationLabel, youtubeEmbed, "youtube", autoOpenOnEntry);
+            return new LessonVideoInfo(key, version, title, summary, durationLabel, youtubeEmbed, "youtube", autoOpenOnEntry, chapters);
         }
 
-        return new LessonVideoInfo(key, version, title, summary, durationLabel, trimmed, "mp4", autoOpenOnEntry);
+        return new LessonVideoInfo(key, version, title, summary, durationLabel, trimmed, "mp4", autoOpenOnEntry, chapters);
     }
 
     public static string? TryNormalizeYouTubeEmbedUrl(string url)

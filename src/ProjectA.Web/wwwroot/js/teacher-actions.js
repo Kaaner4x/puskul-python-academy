@@ -60,5 +60,20 @@
             if (gradeFilter) gradeFilter.addEventListener('change', applyFilters);
             if (fieldFilter) fieldFilter.addEventListener('change', applyFilters);
         }
+
+        document.querySelectorAll('input[data-table-search]').forEach((input) => {
+            const group = input.getAttribute('data-table-search');
+            if (!group) return;
+            const rows = Array.from(document.querySelectorAll(`tr[data-table-group="${group}"]`));
+            if (rows.length === 0) return;
+
+            input.addEventListener('input', () => {
+                const q = input.value.trim().toLocaleLowerCase('tr-TR');
+                rows.forEach((row) => {
+                    const haystack = (row.getAttribute('data-search-text') || '').toLocaleLowerCase('tr-TR');
+                    row.classList.toggle('d-none', Boolean(q) && !haystack.includes(q));
+                });
+            });
+        });
     });
 })();

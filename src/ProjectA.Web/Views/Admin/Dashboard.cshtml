@@ -154,8 +154,18 @@
 
     <div class="tab-content">
         <div class="tab-pane fade show active" id="tab-v1" role="tabpanel" aria-labelledby="tab-v1-btn">
-            <div class="teacher-card p-4">
-                <h2 class="h6 fw-bold mb-3">Versiyon 1 Öğrencileri (Parçalı Özet Video)</h2>
+            <div class="teacher-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h6 fw-bold mb-0">Versiyon 1 Öğrencileri (Parçalı Özet Video)</h2>
+                    @if (v1Students.Any())
+                    {
+                        <input type="search"
+                               class="form-control form-control-sm admin-search-input"
+                               placeholder="🔍 Öğrenci veya sınıf ara..."
+                               aria-label="Versiyon 1 öğrencisi ara"
+                               data-table-search="v1" />
+                    }
+                </div>
                 @if (!v1Students.Any())
                 {
                     <div class="text-center text-muted py-4 small">Henüz Versiyon 1'e katılan öğrenci yok.</div>
@@ -163,7 +173,7 @@
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle small mb-0">
+                        <table class="table table-hover align-middle small mb-0 admin-students-table">
                             <thead class="table-light">
                                 <tr>
                                     <th>Öğrenci</th>
@@ -178,7 +188,7 @@
                             <tbody>
                                 @foreach (var s in v1Students)
                                 {
-                                    <tr>
+                                    <tr data-table-group="v1" data-search-text="@($"{s.FullName} {s.GradeSection} {s.FieldArea}".ToLowerInvariant())">
                                         <td>
                                             <span class="live-dot @(s.IsOnlineNow ? "is-online" : "") me-1"></span>
                                             <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
@@ -212,8 +222,18 @@
         </div>
 
         <div class="tab-pane fade" id="tab-v2" role="tabpanel" aria-labelledby="tab-v2-btn">
-            <div class="teacher-card p-4">
-                <h2 class="h6 fw-bold mb-3">Versiyon 2 Öğrencileri (Tek Video)</h2>
+            <div class="teacher-card p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h6 fw-bold mb-0">Versiyon 2 Öğrencileri (Tek Video)</h2>
+                    @if (v2Students.Any())
+                    {
+                        <input type="search"
+                               class="form-control form-control-sm admin-search-input"
+                               placeholder="🔍 Öğrenci veya sınıf ara..."
+                               aria-label="Versiyon 2 öğrencisi ara"
+                               data-table-search="v2" />
+                    }
+                </div>
                 @if (!v2Students.Any())
                 {
                     <div class="text-center text-muted py-4 small">Henüz Versiyon 2'ye katılan öğrenci yok.</div>
@@ -221,7 +241,7 @@
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle small mb-0">
+                        <table class="table table-hover align-middle small mb-0 admin-students-table">
                             <thead class="table-light">
                                 <tr>
                                     <th>Öğrenci</th>
@@ -236,7 +256,7 @@
                             <tbody>
                                 @foreach (var s in v2Students)
                                 {
-                                    <tr>
+                                    <tr data-table-group="v2" data-search-text="@($"{s.FullName} {s.GradeSection} {s.FieldArea}".ToLowerInvariant())">
                                         <td>
                                             <span class="live-dot @(s.IsOnlineNow ? "is-online" : "") me-1"></span>
                                             <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>

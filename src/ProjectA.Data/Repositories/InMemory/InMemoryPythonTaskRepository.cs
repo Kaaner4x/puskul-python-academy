@@ -17,7 +17,7 @@ public sealed class InMemoryPythonTaskRepository : IPythonTaskRepository
                 "Verilen if koşulunun Doğru mu Yanlış mı olduğunu işaretle.",
                 ""),
             Create(2, "if-else", 1, "Karar Yapıları", "if ve else", "⚖️ if / else", "⚖️",
-                "Koşulu hesapla; doğruysa if yolunu, yanlışsa else yolunu seç.",
+                "Bundan sonra Püskül'ün gideceği yolu (Sol Yol / Sağ Yol) seçeceksin: koşul doğruysa if yolunu, yanlışsa else yolunu seç.",
                 ""),
             Create(3, "if-else-if-else", 1, "Karar Yapıları", "if, else if ve else", "🔮 if / else if / else", "🔮",
                 "Üç yoldan hangisine sapacağını sırayla kontrol edip seç.",

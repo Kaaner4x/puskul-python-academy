@@ -42,10 +42,19 @@ public sealed class StudentJoinController : Controller
 
     private IActionResult RenderJoinWithVersion(string version)
     {
-        WriteVersionCookie(version);
         var activeId = _cookieAccessor.ReadSignedStudentId(Request);
-        ViewData["ActiveStudent"] = activeId.HasValue ? _studentService.GetStudentState(activeId.Value) : null;
+        var activeStudent = activeId.HasValue ? _studentService.GetStudentState(activeId.Value) : null;
+        if (activeStudent == null)
+        {
+            WriteVersionCookie(version);
+        }
+
+        bool versionMismatch = activeStudent != null
+            && !string.Equals(activeStudent.ExperimentVersion, version, StringComparison.OrdinalIgnoreCase);
+
+        ViewData["ActiveStudent"] = activeStudent;
         ViewData["ExperimentVersion"] = version;
+        ViewData["VersionMismatch"] = versionMismatch;
         ViewData["TotalTaskCount"] = _curriculumService.GetTotalTaskCount();
         return View("Index");
     }
@@ -63,11 +72,22 @@ public sealed class StudentJoinController : Controller
         string version = !string.IsNullOrWhiteSpace(experimentVersion)
             ? NormalizeVersion(experimentVersion)
             : NormalizeVersion(Request.Cookies[VersionCookieName]);
-        WriteVersionCookie(version);
 
         var result = _studentService.StartResearchSession(fullName, gradeSection, fieldArea, customGrade, customFieldArea, version);
         if (!result.Success || result.Data == null)
         {
+            var activeId = _cookieAccessor.ReadSignedStudentId(Request);
+            var activeStudent = activeId.HasValue ? _studentService.GetStudentState(activeId.Value) : null;
+            if (activeStudent == null)
+            {
+                WriteVersionCookie(version);
+            }
+
+            bool versionMismatch = activeStudent != null
+                && !string.Equals(activeStudent.ExperimentVersion, version, StringComparison.OrdinalIgnoreCase);
+
+            ViewData["ActiveStudent"] = activeStudent;
+            ViewData["VersionMismatch"] = versionMismatch;
             ViewData["Error"] = result.ErrorMessage;
             ViewData["FullName"] = fullName;
             ViewData["GradeSection"] = gradeSection;
@@ -105,9 +125,15 @@ public sealed class StudentJoinController : Controller
     }
 
     [HttpPost("/Katil/Cikis")]
-    public IActionResult LeaveClassroom()
+    public IActionResult LeaveClassroom(string? returnVersion = null)
     {
         _cookieAccessor.ClearStudentCookie(Response);
+        if (!string.IsNullOrWhiteSpace(returnVersion))
+        {
+            string normalized = NormalizeVersion(returnVersion);
+            WriteVersionCookie(normalized);
+            return Redirect(normalized == "V2" ? "/v2" : "/v1");
+        }
         return Redirect("/Katil");
     }
 
