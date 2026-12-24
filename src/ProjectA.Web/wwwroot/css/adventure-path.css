@@ -1047,3 +1047,50 @@
     min-height: 32px;
   }
 }
+
+/* YATAY (LANDSCAPE) TELEFON HARİTA DÜZENİ (3×2 TAM EKRAN) */
+@media (orientation: landscape) and (max-height: 540px) {
+  .panorama-biome {
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .chapter-header-card {
+    padding: 0.3rem 0.8rem;
+  }
+
+  .panorama-nodes-grid {
+    grid-template-columns: repeat(var(--desktop-cols, 3), minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(var(--desktop-rows, 2), minmax(0, 1fr)) !important;
+    padding: 8px 36px 4px !important;
+    row-gap: 6px !important;
+    column-gap: 16px !important;
+  }
+
+  .panorama-node-wrapper {
+    grid-column: var(--d-col) !important;
+    grid-row: var(--d-row) !important;
+  }
+
+  .node-badge-circle {
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 14px !important;
+  }
+
+  .node-icon {
+    font-size: 1.15rem !important;
+  }
+
+  .node-number {
+    font-size: 0.9rem !important;
+  }
+
+  .panorama-node-label {
+    font-size: 0.72rem !important;
+    padding: 0.14rem 0.45rem !important;
+  }
+
+  .panorama-node-concept {
+    display: none;
+  }
+}
