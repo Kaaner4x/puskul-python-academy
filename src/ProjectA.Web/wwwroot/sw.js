@@ -1,7 +1,7 @@
-const CACHE_VERSION = 'puskul-python-pwa-v49';
+const CACHE_VERSION = 'puskul-python-pwa-v50';
 const OFFLINE_URL = '/offline.html';
 
-const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/v1', '/v2', '/akademi', '/academy', '/api/'];
+const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/v1', '/v2', '/akademi', '/academy', '/api/', '/videos/'];
 
 const LAZY_LOVE_ASSETS = new Set([
     '/love/stage.html',
