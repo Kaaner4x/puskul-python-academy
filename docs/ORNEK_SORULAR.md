@@ -6,8 +6,6 @@ Her bölümde **1 soru** yer alır (toplam 6 soru). V1 (`/v1`) ve V2 (`/v2`) bir
 ```python
 if 6 == 6:
     sola_git()
-if 4 < 2:
-    saga_git()
 ```
 
 ## 2. if ve else (`if-else`)
@@ -45,6 +43,8 @@ if 2 + 3 == 6:
     sola_git()
 elif 9 < 4:
     duz_git()
+elif 2 < 1:
+    sola_git()
 else:
     saga_git()
 ```

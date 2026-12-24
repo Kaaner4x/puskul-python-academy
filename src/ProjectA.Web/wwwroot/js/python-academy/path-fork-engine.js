@@ -81,6 +81,7 @@
                 ? v.expectedStep
                 : (stage && stage.expectedStep !== undefined ? stage.expectedStep : (v.goalStep !== undefined ? v.goalStep : null));
             this.stars = new Set(Array.isArray(v.stars) ? v.stars : []);
+            this.choiceLabels = (v.choiceLabels && typeof v.choiceLabels === 'object') ? v.choiceLabels : null;
 
             this.step = 0;
             this.chosenBranch = null;
@@ -248,7 +249,8 @@
             this.render('predict');
             if (this.onPredictSelect) {
                 const isDoor = this.doors.some((d) => d.id === branch);
-                const label = isDoor ? `${branch} Kapısı` : (BRANCH_META[branch] ? BRANCH_META[branch].label : branch);
+                const custom = this.choiceLabels && this.choiceLabels[branch];
+                const label = isDoor ? `${branch} Kapısı` : (custom ? custom.label : (BRANCH_META[branch] ? BRANCH_META[branch].label : branch));
                 this.onPredictSelect({ branch, label });
             }
         }
@@ -479,7 +481,8 @@
                 this._branchesEl.style.display = '';
                 this._branchesEl.className = 'py-pathfork-branches';
                 this.branches.forEach((branch) => {
-                    const meta = BRANCH_META[branch] || { label: branch, icon: '⬆️' };
+                    const custom = this.choiceLabels && this.choiceLabels[branch];
+                    const meta = custom || BRANCH_META[branch] || { label: branch, icon: '⬆️' };
                     const isPred = this.predictedBranch === branch;
                     const isChosen = this.chosenBranch === branch;
                     const btn = createDomEl('button', `py-pathfork-branch-btn${isPred ? ' is-predicted' : ''}${isChosen ? ' is-chosen' : ''}`, `${meta.icon} ${meta.label}`);

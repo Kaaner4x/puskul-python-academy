@@ -14,18 +14,34 @@
 
     // V1 ve V2 için ortak 6 soru (her bölümde 1 soru; >, <, ==, !=, >=, <= operatörleri eşit — ikişer kez)
     const PYTHON_CH1_LEVELS = {
-        // Görev 1: Sadece if (==, <) -> left
+        // Görev 1: Sadece if — tek koşul (Doğru / Yanlış seçimi, ==) -> left
         1: {
             scene: 'pathfork',
             mode: 'predict',
             defaultGlossary: false,
             stages: [
-                forkStage(['left', 'right'], 'left', [
-                    lineIf('6 == 6'),
-                    lineAct('sola_git()'),
-                    lineIf('4 < 2'),
-                    lineAct('saga_git()')
-                ])
+                {
+                    variant: {
+                        stepsBeforeFork: 0,
+                        branches: ['left', 'right'],
+                        doors: [],
+                        goalStep: 0,
+                        goalBranch: 'left',
+                        expectedStep: 0,
+                        stars: [],
+                        choiceLabels: {
+                            left: { icon: '✅', label: 'Doğru (Çalışır)' },
+                            right: { icon: '❌', label: 'Yanlış (Çalışmaz)' }
+                        }
+                    },
+                    expectedBranch: 'left',
+                    lines: [
+                        lineIf('6 == 6'),
+                        lineAct('sola_git()')
+                    ],
+                    bank: [],
+                    solution: {}
+                }
             ]
         },
 
@@ -79,7 +95,7 @@
             ]
         },
 
-        // Görev 5: Karma Değerlendirme I (==, <) -> right
+        // Görev 5: Karma Değerlendirme I (==, <, <) -> right
         5: {
             scene: 'pathfork',
             mode: 'predict',
@@ -91,6 +107,8 @@
                     lineAct('sola_git()'),
                     lineElif('9 < 4'),
                     lineAct('duz_git()'),
+                    lineElif('2 < 1'),
+                    lineAct('sola_git()'),
                     lineElse(),
                     lineAct('saga_git()')
                 ])

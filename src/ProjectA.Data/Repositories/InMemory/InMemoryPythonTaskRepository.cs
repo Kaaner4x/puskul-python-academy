@@ -14,7 +14,7 @@ public sealed class InMemoryPythonTaskRepository : IPythonTaskRepository
         var list = new List<PythonTask>
         {
             Create(1, "sadece-if", 1, "Karar Yapıları", "Sadece if", "🔮 if", "🧭",
-                "if koşulunu kontrol et ve Püskül'ün gideceği yolu seç.",
+                "Verilen if koşulunun Doğru mu Yanlış mı olduğunu işaretle.",
                 ""),
             Create(2, "if-else", 1, "Karar Yapıları", "if ve else", "⚖️ if / else", "⚖️",
                 "Koşulu hesapla; doğruysa if yolunu, yanlışsa else yolunu seç.",
