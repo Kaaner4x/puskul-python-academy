@@ -17,7 +17,7 @@
 
     var biomeSections = new[]
     {
-        new { Id = 1, Key = "crystal", Num = "5–8. Sınıf", ShortNum = "if Karar Testi", Name = "6 Görevlik if Karar Yolculuğu", Icon = "🐍", Tasks = allTasks, IsLast = true }
+        new { Id = 1, Key = "crystal", Num = "", ShortNum = "Görevler", Name = "Görevler", Icon = "", Tasks = allTasks, IsLast = true }
     }.Where(s => s.Tasks.Any()).ToList();
 }
 
@@ -38,8 +38,8 @@
     @if (ViewData["HasActiveStudent"] as bool? != true)
     {
         <div id="guestJoinBanner" class="guest-join-banner" role="region" aria-label="Katılım hatırlatması">
-            <span class="guest-join-text">👋 Misafir olarak geziyorsun. İlerlemenin kaydedilmesi için hızlıca katılabilirsin.</span>
-            <a href="/Katil" class="guest-join-cta">🚀 Forma Katıl</a>
+            <span class="guest-join-text">İlerlemeni kaydetmek için katıl</span>
+            <a href="/Katil" class="guest-join-cta">Katıl</a>
         </div>
     }
 
@@ -73,29 +73,7 @@
                          data-biome="@sec.Key"
                          data-chapter-id="@sec.Id"
                          data-slide-index="@slideIndex"
-                         aria-label="@sec.Num: @sec.Name">
-
-                    <header class="chapter-header panorama-gate" data-gate-chapter="@sec.Id">
-                        <div class="chapter-header-card">
-                            <span class="panorama-gate-icon" aria-hidden="true">@sec.Icon</span>
-                            <div class="chapter-header-text">
-                                <span class="panorama-gate-num">@sec.Num</span>
-                                <h2 class="panorama-gate-name">@sec.Name</h2>
-                            </div>
-                            <span class="chapter-progress-pill" data-chapter-progress="@sec.Id">0 / @taskCount</span>
-                            @if (sec.Id > 1)
-                            {
-                                <span class="panorama-gate-state" data-gate-pill="@sec.Id" aria-label="Bölüm durumu">🔒</span>
-                            }
-                            @if (sec.IsLast)
-                            {
-                                <div class="panorama-finale-station" id="finaleStation" title="6 Görevi Tamamla">
-                                    <img src="~/img/firca-yuz.svg" alt="Püskül" class="finale-puskul-img" draggable="false" />
-                                    <span class="finale-badge">🏆 Final</span>
-                                </div>
-                            }
-                        </div>
-                    </header>
+                         aria-label="Görev Haritası">
 
                     <div class="chapter-map-stage" data-chapter-stage="@sec.Id">
                         <div class="chapter-map-canvas">
@@ -131,15 +109,12 @@
                                             <img src="~/img/firca-yuz.svg" alt="" class="puskul-marker-img" draggable="false" />
                                         </div>
 
-                                        <a href="/Akademi/Gorev/@task.Slug" class="panorama-node-link text-decoration-none" id="taskCard-@task.Id" draggable="false" aria-label="Görev @task.Id: @task.Title">
+                                        <a href="/Akademi/Gorev/@task.Slug" class="panorama-node-link text-decoration-none" id="taskCard-@task.Id" draggable="false" aria-label="Görev @task.Id">
                                             <div class="node-badge-circle" style="--node-bg: @theme.Bg; --node-shade: @theme.Shade;">
-                                                <span class="node-icon" aria-hidden="true">@task.Icon</span>
                                                 <span class="node-number">@task.Id</span>
                                                 <div class="node-lock-badge" id="lockBadge-@task.Id" aria-hidden="true">🔒</div>
                                                 <div class="node-star-badge" id="starBadge-@task.Id" style="display: none;" aria-hidden="true">⭐</div>
                                             </div>
-                                            <span class="panorama-node-label">@task.Title</span>
-                                            <span class="panorama-node-concept">@task.Concept</span>
                                         </a>
                                     </div>
                                 }

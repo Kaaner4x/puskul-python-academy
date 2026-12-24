@@ -23,10 +23,10 @@ public static partial class LessonVideoCatalog
 {
     private static readonly IReadOnlyList<LessonVideoChapter> V2Chapters =
     [
-        new("1. Sadece if", 0, "0:00"),
-        new("2. if / else", 33, "0:33"),
-        new("3. if / else if / else", 68, "1:08"),
-        new("4. İç İçe if", 104, "1:44")
+        new("1. Bölüm", 0, "0:00"),
+        new("2. Bölüm", 33, "0:33"),
+        new("3. Bölüm", 68, "1:08"),
+        new("4. Bölüm", 104, "1:44")
     ];
 
     public static LessonVideoInfo? GetVideoForTask(IConfiguration configuration, string experimentVersion, int taskId)
@@ -40,9 +40,9 @@ public static partial class LessonVideoCatalog
             return Build(
                 key: "v2-combined",
                 version: "V2",
-                title: "Tüm Karar Yapıları (Tek Video)",
-                summary: "if, if / else, if / else if / else ve iç içe if konularının tamamını tek videoda öğren!",
-                durationLabel: "Eğitim Videosu",
+                title: "Eğitim Videosu",
+                summary: "Görevlere başlamadan önce eğitim videosunu izle.",
+                durationLabel: "Video",
                 rawUrl: rawUrl,
                 autoOpenOnEntry: taskId == 1,
                 chapters: V2Chapters);
@@ -53,33 +53,33 @@ public static partial class LessonVideoCatalog
             1 => Build(
                 key: "v1-task-1",
                 version: "V1",
-                title: "1. Özet Video: Sadece if",
-                summary: "Bir koşul doğruysa altındaki girintili komut çalışır, yanlışsa atlanır.",
-                durationLabel: "Özet Video 1/4",
+                title: "1. Bölüm Videosu",
+                summary: "Görev 1 için kısa anlatım videosu.",
+                durationLabel: "Video 1/4",
                 rawUrl: configuration["LessonVideos:V1:Task1"],
                 autoOpenOnEntry: true),
             2 => Build(
                 key: "v1-task-2",
                 version: "V1",
-                title: "2. Özet Video: if ve else",
-                summary: "Koşul doğruysa if bloğu, yanlışsa else bloğu çalışır.",
-                durationLabel: "Özet Video 2/4",
+                title: "2. Bölüm Videosu",
+                summary: "Görev 2 için kısa anlatım videosu.",
+                durationLabel: "Video 2/4",
                 rawUrl: configuration["LessonVideos:V1:Task2"],
                 autoOpenOnEntry: true),
             3 => Build(
                 key: "v1-task-3",
                 version: "V1",
-                title: "3. Özet Video: if, else if ve else",
-                summary: "Koşullar sırayla kontrol edilir; ilk doğru olan yol seçilir.",
-                durationLabel: "Özet Video 3/4",
+                title: "3. Bölüm Videosu",
+                summary: "Görev 3 için kısa anlatım videosu.",
+                durationLabel: "Video 3/4",
                 rawUrl: configuration["LessonVideos:V1:Task3"],
                 autoOpenOnEntry: true),
             4 => Build(
                 key: "v1-task-4",
                 version: "V1",
-                title: "4. Özet Video: İç İçe if",
-                summary: "Dış if doğruysa içerideki if / else kararını da kontrol ederiz.",
-                durationLabel: "Özet Video 4/4",
+                title: "4. Bölüm Videosu",
+                summary: "Görev 4 için kısa anlatım videosu.",
+                durationLabel: "Video 4/4",
                 rawUrl: configuration["LessonVideos:V1:Task4"],
                 autoOpenOnEntry: true),
             _ => null

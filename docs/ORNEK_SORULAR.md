@@ -2,13 +2,13 @@
 
 Her bölümde **1 soru** yer alır (toplam 6 soru). V1 (`/v1`) ve V2 (`/v2`) birebir aynı soruları kullanır; tüm karşılaştırma operatörleri (`>`, `<`, `==`, `!=`, `>=`, `<=`) eşit sayıda (her biri 2 kez) yer alır.
 
-## 1. Sadece if (`sadece-if`)
+## Görev 1 (`sadece-if`)
 ```python
 if 6 == 6:
     sola_git()
 ```
 
-## 2. if ve else (`if-else`)
+## Görev 2 (`if-else`)
 ```python
 if 2 > 5:
     sola_git()
@@ -16,7 +16,7 @@ else:
     saga_git()
 ```
 
-## 3. if, else if ve else (`if-else-if-else`)
+## Görev 3 (`if-else-if-else`)
 ```python
 if 7 != 7:
     sola_git()
@@ -26,7 +26,7 @@ else:
     saga_git()
 ```
 
-## 4. İç İçe if (`ic-ice-if`)
+## Görev 4 (`ic-ice-if`)
 ```python
 if 9 <= 12:
     if 3 > 8:
@@ -37,7 +37,7 @@ else:
     saga_git()
 ```
 
-## 5. Karma Değerlendirme I (`karma-degerlendirme-1`)
+## Görev 5 (`karma-degerlendirme-1`)
 ```python
 if 2 + 3 == 6:
     sola_git()
@@ -49,7 +49,7 @@ else:
     saga_git()
 ```
 
-## 6. Karma Değerlendirme II (`karma-degerlendirme-2`)
+## Görev 6 (`karma-degerlendirme-2`)
 ```python
 if 10 >= 6:
     if 5 != 3:

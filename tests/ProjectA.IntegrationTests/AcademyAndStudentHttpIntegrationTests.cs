@@ -149,12 +149,9 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         string v2Html = await v2Task1.Content.ReadAsStringAsync();
         Assert.Contains("data-video-key=\"v2-combined\"", v2Html);
         Assert.Contains("data-video-auto-open=\"true\"", v2Html);
-        Assert.Contains("data-chapter-seconds=\"0\"", v2Html);
-        Assert.Contains("data-chapter-seconds=\"33\"", v2Html);
-        Assert.Contains("data-chapter-seconds=\"68\"", v2Html);
-        Assert.Contains("data-chapter-seconds=\"104\"", v2Html);
-        Assert.Contains("aria-pressed=\"true\"", v2Html);
-        Assert.Contains("id=\"lessonVideoLoader\"", v2Html);
+        Assert.Contains("data-video-kind=\"youtube\"", v2Html);
+        Assert.Contains("id=\"lessonVideoIframe\"", v2Html);
+        Assert.Contains("https://www.youtube-nocookie.com/embed/Ozq-RXjBhoA?rel=0", v2Html);
         Assert.DoesNotContain("pyGuideReplayBtn", v2Html);
         Assert.DoesNotContain("İpucu Turu", v2Html);
     }

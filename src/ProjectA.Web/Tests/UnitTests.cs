@@ -162,7 +162,7 @@ namespace ProjectA.Web.Tests
                 string taskViewContent = File.ReadAllText(taskViewPath);
                 Assert(!taskViewContent.Contains("hintToggleBtn"), "Task.cshtml removes Hint button (Pure Exam Mode)");
                 Assert(!taskViewContent.Contains("pyVarWatcher"), "Task.cshtml has no variable watcher (Variable-Free Mode)");
-                Assert(taskViewContent.Contains("id=\"pyTaskInstruction\"") && taskViewContent.Contains("@Model.Instruction"), "Task.cshtml renders @Model.Instruction in #pyTaskInstruction");
+                Assert(!taskViewContent.Contains("id=\"pyTaskInstruction\""), "Task.cshtml omits verbose #pyTaskInstruction box");
                 Assert(taskViewContent.Contains("path-fork-engine.js"), "Task.cshtml loads path-fork-engine.js");
                 Assert(!taskViewContent.Contains("python-compare-editor.js"), "Task.cshtml does not load removed python-compare-editor.js");
                 Assert(!taskViewContent.Contains("coord-world-engine.js"), "Task.cshtml does not load coord-world-engine.js");

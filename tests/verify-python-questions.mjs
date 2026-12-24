@@ -17,7 +17,6 @@ const { serializeBridgeState } = require(path.join(PY_DIR, 'love-stage-bridge.js
 const { PythonAstRunner, parsePythonLines, parseBooleanCondition } = require(path.join(PY_DIR, 'python-ast-runner.js'));
 
 const REPO_CS_PATH = path.join(ROOT, 'src', 'ProjectA.Data', 'Repositories', 'InMemory', 'InMemoryPythonTaskRepository.cs');
-const GUIDE_JS_PATH = path.join(PY_DIR, 'python-puskul-guide.js');
 const CONTROLLER_JS_PATH = path.join(PY_DIR, 'python-academy-controller.js');
 const SLOT_EDITOR_PATH = path.join(PY_DIR, 'python-slot-editor.js');
 const LESSON_VIDEO_JS_PATH = path.join(PY_DIR, 'lesson-video-player.js');
@@ -192,16 +191,15 @@ async function main() {
         }
     });
 
-    // 4. Zero coordinate system terms across curriculum, repository, guide, controller, Task.cshtml
-    await check('Zero coordinate terms across tasks, repository, guide, controller, and Task.cshtml', () => {
+    // 4. Zero coordinate system terms across curriculum, repository, controller, Task.cshtml
+    await check('Zero coordinate terms across tasks, repository, controller, and Task.cshtml', () => {
         assertNoCoordTerms(fs.readFileSync(REPO_CS_PATH, 'utf8'), 'InMemoryPythonTaskRepository.cs');
-        assertNoCoordTerms(fs.readFileSync(GUIDE_JS_PATH, 'utf8'), 'python-puskul-guide.js');
         assertNoCoordTerms(fs.readFileSync(CONTROLLER_JS_PATH, 'utf8'), 'python-academy-controller.js');
         assertNoCoordTerms(fs.readFileSync(TASK_CSHTML_PATH, 'utf8'), 'Task.cshtml');
     });
 
-    // 5. Non-empty Turkish Instruction & Zero-Typing UI
-    await check('Every task has non-empty Turkish Instruction; Task.cshtml renders @Model.Instruction; zero text inputs in editors', () => {
+    // 5. Minimal Task UI & Zero-Typing UI
+    await check('Every task has clean numbered metadata; Task.cshtml hides verbose instruction box; zero text inputs in editors', () => {
         for (let id = 1; id <= 6; id++) {
             const t = repoTasks.find((x) => x.id === id);
             assert(t, `Repo missing Task ${id}`);
@@ -209,8 +207,7 @@ async function main() {
             assert.equal(t.hint, '', `Repo Task ${id} Hint must be empty (Pure Exam Mode)`);
         }
         const taskView = fs.readFileSync(TASK_CSHTML_PATH, 'utf8');
-        assert(taskView.includes('@Model.Instruction'), 'Task.cshtml must render @Model.Instruction');
-        assert(taskView.includes('id="pyTaskInstruction"'), 'Task.cshtml must include #pyTaskInstruction');
+        assert(!taskView.includes('id="pyTaskInstruction"'), 'Task.cshtml must not render verbose #pyTaskInstruction box');
 
         for (const [label, filePath] of [
             ['Task.cshtml', TASK_CSHTML_PATH],

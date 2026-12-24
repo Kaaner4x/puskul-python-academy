@@ -13,23 +13,23 @@ public sealed class InMemoryPythonTaskRepository : IPythonTaskRepository
     {
         var list = new List<PythonTask>
         {
-            Create(1, "sadece-if", 1, "Karar Yapıları", "Sadece if", "🔮 if", "🧭",
-                "Verilen if koşulunun Doğru mu Yanlış mı olduğunu işaretle.",
+            Create(1, "sadece-if", 1, "Bölüm 1", "Görev 1", "1", "1",
+                "Kodu incele ve doğru seçeneği işaretle.",
                 ""),
-            Create(2, "if-else", 1, "Karar Yapıları", "if ve else", "⚖️ if / else", "⚖️",
-                "Bundan sonra Püskül'ün gideceği yolu (Sol Yol / Sağ Yol) seçeceksin: koşul doğruysa if yolunu, yanlışsa else yolunu seç.",
+            Create(2, "if-else", 1, "Bölüm 1", "Görev 2", "2", "2",
+                "Kodu incele ve doğru yolu seç.",
                 ""),
-            Create(3, "if-else-if-else", 1, "Karar Yapıları", "if, else if ve else", "🔮 if / else if / else", "🔮",
-                "Üç yoldan hangisine sapacağını sırayla kontrol edip seç.",
+            Create(3, "if-else-if-else", 1, "Bölüm 1", "Görev 3", "3", "3",
+                "Kodu incele ve doğru yolu seç.",
                 ""),
-            Create(4, "ic-ice-if", 1, "Karar Yapıları", "İç İçe if", "🔀 İç İçe if", "🔀",
-                "Önce dış koşulu, sonra iç koşulu takip edip yolu seç.",
+            Create(4, "ic-ice-if", 1, "Bölüm 1", "Görev 4", "4", "4",
+                "Kodu incele ve doğru yolu seç.",
                 ""),
-            Create(5, "karma-degerlendirme-1", 2, "Karma Değerlendirme", "Karma Değerlendirme I", "🧩 Karma Test I", "🧩",
-                "Öğrendiğin tüm if yapılarını kullanarak doğru yolu seç.",
+            Create(5, "karma-degerlendirme-1", 2, "Bölüm 2", "Görev 5", "5", "5",
+                "Kodu incele ve doğru yolu seç.",
                 ""),
-            Create(6, "karma-degerlendirme-2", 2, "Karma Değerlendirme", "Karma Değerlendirme II", "🏆 Karma Test II", "🏆",
-                "Final sorularını adım adım incele ve Püskül'ü bayrağa ulaştır.",
+            Create(6, "karma-degerlendirme-2", 2, "Bölüm 2", "Görev 6", "6", "6",
+                "Kodu incele ve doğru yolu seç.",
                 "")
         };
 

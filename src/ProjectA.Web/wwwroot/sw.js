@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'puskul-python-pwa-v55';
+const CACHE_VERSION = 'puskul-python-pwa-v58';
 const OFFLINE_URL = '/offline.html';
 
 const NO_CACHE_PREFIXES = ['/health', '/admin', '/katil', '/v1', '/v2', '/akademi', '/academy', '/api/', '/videos/'];
@@ -39,7 +39,6 @@ const PRECACHE_ASSETS = [
     '/js/student-telemetry.js',
     '/img/firca.svg',
     '/img/firca-yuz.svg',
-    '/img/firca-fikir.svg',
     '/icons/icon-192.png',
     '/icons/icon-512.png'
 ];

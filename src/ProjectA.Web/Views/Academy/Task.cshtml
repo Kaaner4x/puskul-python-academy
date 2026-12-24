@@ -3,7 +3,7 @@
 @{
     int totalTaskCount = ViewData["TotalTaskCount"] as int? ?? 6;
     var lessonVideo = ViewData["LessonVideo"] as LessonVideoInfo;
-    ViewData["Title"] = $"Görev {Model.Id}: {Model.Title}";
+    ViewData["Title"] = $"Görev {Model.Id}";
     ViewData["IsTaskPage"] = true;
 }
 
@@ -82,25 +82,23 @@
 
         <section class="py-panel-card py-stage-panel" aria-label="Yol Ayrımı Sahnesi">
             <div class="py-panel-head py-stage-head">
-                <h1 class="py-stage-title">@Model.Icon @Model.Title</h1>
+                <h1 class="py-stage-title">@Model.Id</h1>
                 <div id="pyStageStepper" class="py-stage-stepper d-none" aria-live="polite" aria-label="Soru ilerlemesi"></div>
             </div>
 
             <div id="pyTaskStatus" class="py-status-bar d-none" role="status" aria-live="polite"></div>
 
-            <div class="py-mobile-objective py-mobile-only" aria-label="Görev Başlığı">
-                <span>@Model.Icon @Model.Title</span>
+            <div class="py-mobile-objective py-mobile-only" aria-label="Görev Numarası">
+                <span>@Model.Id</span>
             </div>
 
             @if (Model.Id >= 5)
             {
                 <div id="pyAssessmentBanner" class="py-assessment-banner" role="note">
                     <span>🏁</span>
-                    <span><strong>Değerlendirme Bölümü:</strong> Video ve ipucu kapalı, öğrendiklerini test etme zamanı!</span>
+                    <span><strong>Değerlendirme Bölümü</strong></span>
                 </div>
             }
-
-            <div id="pyTaskInstruction" class="py-instruction-box">@Model.Instruction</div>
 
             <div class="py-stage-wrap">
                 <canvas id="pyGridCanvas" width="480" height="480" aria-label="@Model.Title oyun sahnesi"></canvas>
