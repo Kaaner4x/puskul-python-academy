@@ -31,6 +31,9 @@
             }
             openedAtMs = Date.now();
             modal.classList.remove('d-none');
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('puskul:video-opened'));
+            }
             if (skipBtn && typeof skipBtn.focus === 'function') {
                 skipBtn.focus();
             }
@@ -38,6 +41,9 @@
 
         function closeModal(isSkip = false) {
             modal.classList.add('d-none');
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+                window.dispatchEvent(new CustomEvent('puskul:video-closed'));
+            }
             sendVideoTelemetry(isSkip ? 'video_skip' : 'video_watch');
             try {
                 sessionStorage.setItem(storageKey, '1');

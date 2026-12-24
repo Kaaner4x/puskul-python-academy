@@ -23,6 +23,11 @@
             this.isCompleted = false;
             this.toastTimer = null;
             this.startedAt = Date.now();
+            this._videoPausedMs = 0;
+            const initialVideoModal = document.getElementById('lessonVideoModal');
+            this._videoPausedAt = (initialVideoModal && !initialVideoModal.classList.contains('d-none'))
+                ? this.startedAt
+                : 0;
 
             if (!this.level) {
                 console.warn(`PythonAcademyLevels[${this.taskId}] not found.`);
@@ -192,7 +197,7 @@
                     if (this.mode === 'predict') this._configureModeUI();
                     syncGlossaryBtn(active);
                     if (active && window.StudentTelemetry) {
-                        const elapsedSec = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
+                        const elapsedSec = this._consumeTaskElapsedSeconds();
                         window.StudentTelemetry.sendEvent(this.taskId, 'hint', elapsedSec);
                     }
                 });
@@ -236,6 +241,17 @@
                 this._setRunningUI(false);
                 this._updateStatus('Beklenmeyen bir tarayıcı hatası oluştu. Sayfayı yenileyip tekrar deneyebilirsin.', 'error');
             };
+            this._onVideoOpened = () => {
+                if (!this._videoPausedAt) this._videoPausedAt = Date.now();
+            };
+            this._onVideoClosed = () => {
+                if (this._videoPausedAt) {
+                    this._videoPausedMs += Math.max(0, Date.now() - this._videoPausedAt);
+                    this._videoPausedAt = 0;
+                }
+            };
+            window.addEventListener('puskul:video-opened', this._onVideoOpened);
+            window.addEventListener('puskul:video-closed', this._onVideoClosed);
             window.addEventListener('resize', this._onViewportResize);
             window.addEventListener('pagehide', this._onPageHide);
             window.addEventListener('error', this._onRuntimeError);
@@ -287,6 +303,16 @@
                 this.stopBtn.disabled = !running;
                 this.stopBtn.classList.toggle('d-none', !running);
             }
+        }
+
+        _consumeTaskElapsedSeconds() {
+            const now = Date.now();
+            const activeVideoMs = this._videoPausedAt ? Math.max(0, now - this._videoPausedAt) : 0;
+            const taskMs = Math.max(0, (now - this.startedAt) - this._videoPausedMs - activeVideoMs);
+            this.startedAt = now;
+            this._videoPausedMs = 0;
+            if (this._videoPausedAt) this._videoPausedAt = now;
+            return Math.max(1, Math.round(taskMs / 1000));
         }
 
         stopProgram() {
@@ -391,11 +417,10 @@
                 this._renderStageStepper(completedIdx);
                 this._setRunningUI(true);
 
-                const stageElapsedSec = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
+                const stageElapsedSec = this._consumeTaskElapsedSeconds();
                 if (window.StudentTelemetry) {
                     window.StudentTelemetry.sendEvent(this.taskId, 'attempt', stageElapsedSec);
                 }
-                this.startedAt = Date.now();
 
                 if (this.stageTransitionBanner) {
                     this.stageTransitionBanner.textContent = `✅ Soru ${completedIdx + 1} Doğru! → Soru ${nextNum} / ${totalNum} geliyor...`;
@@ -439,13 +464,12 @@
                 return { ...result, status: 'stage_won' };
             }
 
-            const elapsedSec = Math.max(1, Math.round((Date.now() - this.startedAt) / 1000));
+            const elapsedSec = this._consumeTaskElapsedSeconds();
 
             if (effectiveStatus === 'syntax_error') {
                 this._updateStatus(result.message, 'error');
                 if (window.RhythmMixer) window.RhythmMixer.playErrorSoft();
                 if (window.StudentTelemetry) window.StudentTelemetry.sendEvent(this.taskId, 'syntax_error', elapsedSec);
-                this.startedAt = Date.now();
                 return;
             }
 
@@ -462,7 +486,6 @@
                 if (this.mode === 'predict' && this.world && typeof this.world.clearPrediction === 'function') {
                     this.world.clearPrediction();
                 }
-                this.startedAt = Date.now();
                 return;
             }
 
@@ -551,6 +574,14 @@
             if (this._onPageHide && typeof window !== 'undefined') {
                 window.removeEventListener('pagehide', this._onPageHide);
                 this._onPageHide = null;
+            }
+            if (this._onVideoOpened && typeof window !== 'undefined') {
+                window.removeEventListener('puskul:video-opened', this._onVideoOpened);
+                this._onVideoOpened = null;
+            }
+            if (this._onVideoClosed && typeof window !== 'undefined') {
+                window.removeEventListener('puskul:video-closed', this._onVideoClosed);
+                this._onVideoClosed = null;
             }
             if (this._onRuntimeError && typeof window !== 'undefined') {
                 window.removeEventListener('error', this._onRuntimeError);

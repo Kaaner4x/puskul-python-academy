@@ -823,6 +823,17 @@ async function main() {
 
             const ctrl = new sandbox.PythonAcademyController(taskId);
             ctrl.runner.stepDelayMs = 0;
+
+            // Verify video watch time is strictly excluded from task solving duration
+            if (taskId === 1) {
+                const baseNow = Date.now();
+                ctrl.startedAt = baseNow - 70000; // 70s total wall time
+                ctrl._videoPausedMs = 60000;      // 60s spent watching video
+                ctrl._videoPausedAt = 0;
+                const taskSec = ctrl._consumeTaskElapsedSeconds();
+                assert(taskSec >= 9 && taskSec <= 12, `Expected ~10s task time excluding 60s video, got ${taskSec}s`);
+            }
+
             const expected = PYTHON_CH1_LEVELS[taskId].stages[0].expectedBranch;
             const wrong = PYTHON_CH1_LEVELS[taskId].stages[0].variant.branches.find((b) => b !== expected);
 

@@ -236,7 +236,11 @@
 
 .panorama-biome-meadow,
 .panorama-biome-crystal {
-  background: linear-gradient(135deg, #EDE0FF 0%, #FFD6E8 52%, #FFE7F0 100%);
+  background:
+    radial-gradient(circle at 14% 22%, rgba(147, 51, 234, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 86% 78%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 80% 18%, rgba(236, 72, 153, 0.11) 0%, transparent 38%),
+    linear-gradient(145deg, #F5F0FF 0%, #FCE8F4 52%, #E8F4FE 100%);
 }
 
 .panorama-biome-forest {
@@ -262,12 +266,13 @@
 .chapter-header-card {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.42rem 1rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 2px solid #6A3A9A;
-  box-shadow: 0 3px 0 #4E2776;
+  gap: 0.75rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(106, 58, 154, 0.45);
+  box-shadow: 0 4px 0 rgba(78, 39, 118, 0.28), 0 12px 28px rgba(78, 39, 118, 0.10);
   max-width: 100%;
 }
 
@@ -435,20 +440,22 @@
   stroke-linecap: round;
 }
 
-/* MASAÜSTÜ 5 SÜTUNLU S-HARİTA IZGARASI */
+/* MASAÜSTÜ S-HARİTA IZGARASI (6 GÖREV İÇİN SİMETRİK 3×2) */
 .panorama-nodes-grid {
   position: relative;
   z-index: 4;
   width: 100%;
+  max-width: 960px;
   height: 100%;
+  max-height: 540px;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(var(--desktop-rows, 3), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--desktop-cols, 3), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--desktop-rows, 2), minmax(0, 1fr));
   align-items: center;
   justify-items: center;
-  padding: 18px clamp(52px, 7.5vw, 108px) 8px;
-  column-gap: clamp(8px, 1.4vw, 20px);
-  row-gap: clamp(4px, 1vh, 14px);
+  padding: 24px clamp(44px, 6vw, 92px) 16px;
+  column-gap: clamp(18px, 3vw, 44px);
+  row-gap: clamp(16px, 3vh, 32px);
   box-sizing: border-box;
 }
 
@@ -474,21 +481,24 @@
 
 /* GÖREV DÜĞÜMÜ: İKON + NUMARA + KISA BAŞLIK */
 .node-badge-circle {
-  width: 68px;
-  height: 68px;
-  border-radius: 16px;
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   color: #FFFFFF;
   position: relative;
   flex-shrink: 0;
   background: var(--node-bg, #6A3A9A);
   border: 3px solid var(--node-shade, #4E2776);
-  box-shadow: 0 4px 0 var(--node-shade, #4E2776), 0 6px 12px rgba(36, 26, 50, 0.14);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 5px 0 var(--node-shade, #4E2776),
+    0 12px 22px rgba(36, 26, 50, 0.16);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
 }
 
 .panorama-nodes-grid.is-dense-grid .node-badge-circle {
@@ -498,12 +508,15 @@
 }
 
 .panorama-node-wrapper:not(.is-locked) .panorama-node-link:hover .node-badge-circle {
-  transform: translateY(-3px);
-  box-shadow: 0 7px 0 var(--node-shade, #4E2776), 0 10px 16px rgba(36, 26, 50, 0.18);
+  transform: translateY(-5px) scale(1.04);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 9px 0 var(--node-shade, #4E2776),
+    0 18px 28px rgba(36, 26, 50, 0.22);
 }
 
 .node-icon {
-  font-size: 1.25rem;
+  font-size: 1.55rem;
   line-height: 1;
 }
 
@@ -513,7 +526,7 @@
 
 .node-number {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 900;
   line-height: 1;
   position: relative;
@@ -528,21 +541,32 @@
 /* SORUYA ÖZEL KISA BAŞLIK KARTI */
 .panorama-node-label {
   display: inline-block;
-  max-width: 138px;
+  max-width: 175px;
   text-align: center;
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   font-weight: 800;
-  line-height: 1.18;
-  padding: 0.2rem 0.52rem;
-  border-radius: 6px;
+  line-height: 1.2;
+  padding: 0.26rem 0.68rem;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.96);
   color: #241A32;
-  border: 2px solid #C8C0D8;
-  box-shadow: 0 2px 0 #C8C0D8;
+  border: 2px solid #D5CBE6;
+  box-shadow: 0 2px 0 #C8BCDC, 0 6px 14px rgba(36, 26, 50, 0.08);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.panorama-node-concept {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #6A3A9A;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(106, 58, 154, 0.22);
 }
 
 .panorama-nodes-grid.is-dense-grid .panorama-node-label {
@@ -935,8 +959,8 @@
   .panorama-nodes-grid {
     height: auto;
     min-height: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: repeat(var(--mobile-rows, 5), minmax(76px, 1fr));
+    grid-template-columns: repeat(var(--mobile-cols, 2), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--mobile-rows, 3), minmax(88px, 1fr));
     padding: 28px 34px 18px;
     column-gap: 10px;
     row-gap: 14px;

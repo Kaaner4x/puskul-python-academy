@@ -55,8 +55,10 @@
             {
                 var sec = biomeSections[slideIndex];
                 int taskCount = sec.Tasks.Count;
-                int desktopRows = (int)Math.Ceiling(taskCount / 5.0);
-                int mobileRows = (int)Math.Ceiling(taskCount / 3.0);
+                int desktopCols = taskCount <= 6 ? 3 : 5;
+                int desktopRows = (int)Math.Ceiling(taskCount / (double)desktopCols);
+                int mobileCols = taskCount <= 6 ? 2 : 3;
+                int mobileRows = (int)Math.Ceiling(taskCount / (double)mobileCols);
 
                 <section id="biome-section-@sec.Id"
                          class="panorama-biome panorama-biome-@sec.Key"
@@ -92,22 +94,22 @@
                             <svg class="chapter-road-svg" data-chapter-road="@sec.Id" aria-hidden="true"></svg>
 
                             <div class="panorama-nodes-grid @(desktopRows >= 4 ? "is-dense-grid" : "")"
-                                 style="--desktop-rows: @desktopRows; --mobile-rows: @mobileRows;">
+                                 style="--desktop-cols: @desktopCols; --desktop-rows: @desktopRows; --mobile-cols: @mobileCols; --mobile-rows: @mobileRows;">
                                 @for (int localIndex = 0; localIndex < taskCount; localIndex++)
                                 {
                                     var task = sec.Tasks[localIndex];
                                     var theme = nodeThemes[globalIndex % nodeThemes.Length];
-                                    bool isFinale = task.Id == 10;
+                                    bool isFinale = task.Id == taskCount;
                                     globalIndex++;
 
-                                    int dRowIdx = localIndex / 5;
-                                    int dColInRow = localIndex % 5;
-                                    int dCol = (dRowIdx % 2 == 0 ? dColInRow : 4 - dColInRow) + 1;
+                                    int dRowIdx = localIndex / desktopCols;
+                                    int dColInRow = localIndex % desktopCols;
+                                    int dCol = (dRowIdx % 2 == 0 ? dColInRow : (desktopCols - 1) - dColInRow) + 1;
                                     int dRow = dRowIdx + 1;
 
-                                    int mRowIdx = localIndex / 3;
-                                    int mColInRow = localIndex % 3;
-                                    int mCol = (mRowIdx % 2 == 0 ? mColInRow : 2 - mColInRow) + 1;
+                                    int mRowIdx = localIndex / mobileCols;
+                                    int mColInRow = localIndex % mobileCols;
+                                    int mCol = (mRowIdx % 2 == 0 ? mColInRow : (mobileCols - 1) - mColInRow) + 1;
                                     int mRow = mRowIdx + 1;
 
                                     <div class="panorama-node-wrapper @(isFinale ? "is-finale" : "")"
@@ -129,6 +131,7 @@
                                                 <div class="node-star-badge" id="starBadge-@task.Id" style="display: none;" aria-hidden="true">⭐</div>
                                             </div>
                                             <span class="panorama-node-label">@task.Title</span>
+                                            <span class="panorama-node-concept">@task.Concept</span>
                                         </a>
                                     </div>
                                 }

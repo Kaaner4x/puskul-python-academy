@@ -1,7 +1,13 @@
 @model ProjectA.Services.DTOs.ResearchDashboardDto
 @{
-    ViewData["Title"] = "Admin İstatistik Paneli - Püskül";
+    ViewData["Title"] = "Yönetici Paneli - Püskül";
     var adminName = ViewData["AdminName"] as string ?? "Admin";
+    var v1Group = Model.VersionGroups.FirstOrDefault(v => v.GroupName.StartsWith("V1", StringComparison.OrdinalIgnoreCase))
+        ?? new ProjectA.Services.DTOs.GroupComparisonDto { GroupName = "V1 (Parçalı Video)" };
+    var v2Group = Model.VersionGroups.FirstOrDefault(v => v.GroupName.StartsWith("V2", StringComparison.OrdinalIgnoreCase))
+        ?? new ProjectA.Services.DTOs.GroupComparisonDto { GroupName = "V2 (Tek Video)" };
+    var v1Students = Model.Students.Where(s => !string.Equals(s.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
+    var v2Students = Model.Students.Where(s => string.Equals(s.ExperimentVersion, "V2", StringComparison.OrdinalIgnoreCase)).ToList();
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/teacher-panel.css" asp-append-version="true" />
@@ -10,355 +16,291 @@
 <div class="container py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1 fw-bold mb-1">🔐 Admin • @adminName</span>
-            <h1 class="h3 fw-bold mb-0">5–8. Sınıf Araştırma &amp; Kıyaslama Paneli</h1>
+            <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1 fw-bold mb-1">🔐 Yönetici • @adminName</span>
+            <h1 class="h3 fw-bold mb-0">Yönetici Paneli</h1>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="/Admin/ExportExcel" class="btn btn-success fw-bold px-3">📥 Excel İndir (.xlsx)</a>
-            <a href="/Admin/ExportExcel?anon=1" class="btn btn-outline-success fw-bold px-3" title="Öğrenci adlarını Katılımcı #001 şeklinde anonimleştirir (KVKK)">🔒 Anonim Excel (.xlsx)</a>
+            <a href="/Admin/ExportExcel" class="btn btn-success btn-sm fw-bold px-3">📥 Excel (.xlsx)</a>
+            <a href="/Admin/ExportExcel?anon=1" class="btn btn-outline-success btn-sm fw-bold px-3" title="Öğrenci adlarını gizler">🔒 Anonim Excel</a>
             <form method="post" action="/Admin/Cikis" class="d-inline">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-danger fw-bold px-3">Çıkış Yap</button>
+                <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3">Çıkış</button>
             </form>
         </div>
     </div>
 
     @if (TempData["AdminError"] is string err)
     {
-        <div class="alert alert-danger fw-semibold" role="alert">@err</div>
+        <div class="alert alert-danger py-2 fw-semibold" role="alert">@err</div>
     }
     @if (TempData["AdminSuccess"] is string ok)
     {
-        <div class="alert alert-success fw-semibold" role="status">@ok</div>
+        <div class="alert alert-success py-2 fw-semibold" role="status">@ok</div>
     }
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-primary">@Model.Overall.StudentCount</div>
-                <div class="small text-muted fw-semibold">Toplam Öğrenci</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-success">@Model.OnlineStudentCount</div>
-                <div class="small text-muted fw-semibold">Şu An Aktif</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-indigo">%@Model.Overall.AvgProgressPercent</div>
-                <div class="small text-muted fw-semibold">Genel Başarı</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-dark">@Model.Overall.AvgCompletedTasks / @Model.TotalTasks</div>
-                <div class="small text-muted fw-semibold">Ort. Tamamlanan</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-danger">@Math.Round(Model.Overall.AvgSyntaxErrors + Model.Overall.AvgLogicErrors, 1)</div>
-                <div class="small text-muted fw-semibold">Ort. Hata</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-2">
-            <div class="teacher-card p-3 text-center">
-                <div class="fs-2 fw-bold text-warning">@Model.Overall.AvgTimeSeconds sn</div>
-                <div class="small text-muted fw-semibold">Ort. Süre</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="teacher-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 fw-bold mb-0">🎬 Versiyon Karşılaştırması (V1 Parçalı Video vs V2 Tek Video)</h2>
-            <div class="d-flex flex-wrap gap-2 small">
-                <a href="/v1" class="badge bg-primary-subtle text-primary-emphasis text-decoration-none px-2 py-1 border">V1 Giriş: /v1</a>
-                <a href="/v2" class="badge bg-info-subtle text-info-emphasis text-decoration-none px-2 py-1 border">V2 Giriş: /v2</a>
-            </div>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle small mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Versiyon</th>
-                        <th>Öğrenci</th>
-                        <th>Ort. Görev</th>
-                        <th>Başarı %</th>
-                        <th title="Standart Sapma / Medyan">SD / Med</th>
-                        <th title="Görev 1–4 Öğrenme / Görev 5–6 Karma Değerlendirme">Öğr / Değ</th>
-                        <th>Ort. Deneme</th>
-                        <th>Hata</th>
-                        <th>Süre</th>
-                        <th>Video (sn / Atla)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var v in Model.VersionGroups)
-                    {
-                        <tr>
-                            <td class="fw-bold">@v.GroupName</td>
-                            <td>@v.StudentCount</td>
-                            <td>@v.AvgCompletedTasks / @Model.TotalTasks</td>
-                            <td><span class="badge bg-primary">%@v.AvgProgressPercent</span></td>
-                            <td class="text-nowrap">@v.StdDevProgressPercent / %@v.MedianProgressPercent</td>
-                            <td class="text-nowrap">%@v.AvgLearningProgressPercent / %@v.AvgTransferProgressPercent</td>
-                            <td>@v.AvgAttempts</td>
-                            <td>@Math.Round(v.AvgSyntaxErrors + v.AvgLogicErrors, 1)</td>
-                            <td>@v.AvgTimeSeconds sn</td>
-                            <td class="text-nowrap">@v.AvgVideoWatchSeconds sn / @v.AvgVideoSkips</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="row g-4 mb-4">
-        <div class="col-lg-6">
+        <div class="col-md-6">
             <div class="teacher-card p-4 h-100">
-                <h2 class="h5 fw-bold mb-3">🏫 Sınıf Grupları Karşılaştırması (5–8. Sınıf)</h2>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0 text-primary">🎬 Versiyon 1 — Parçalı Özet Video</h2>
+                    <a href="/v1" class="badge bg-primary-subtle text-primary-emphasis text-decoration-none px-2 py-1">/v1</a>
+                </div>
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1Group.StudentCount</div>
+                            <div class="mini-kpi-lbl">Öğrenci</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v1Group.AvgProgressPercent</div>
+                            <div class="mini-kpi-lbl">Ort. Başarı</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1Group.AvgCompletedTasks / @Model.TotalTasks</div>
+                            <div class="mini-kpi-lbl">Ort. Görev</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1Group.AvgTimeSeconds sn</div>
+                            <div class="mini-kpi-lbl">Görev Süresi</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v1Group.AvgVideoWatchSeconds sn</div>
+                            <div class="mini-kpi-lbl">Video Süresi</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@Math.Round(v1Group.AvgSyntaxErrors + v1Group.AvgLogicErrors, 1)</div>
+                            <div class="mini-kpi-lbl">Ort. Hata</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="teacher-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0 text-info-emphasis">🎬 Versiyon 2 — Tek Video</h2>
+                    <a href="/v2" class="badge bg-info-subtle text-info-emphasis text-decoration-none px-2 py-1">/v2</a>
+                </div>
+                <div class="row g-2 text-center">
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2Group.StudentCount</div>
+                            <div class="mini-kpi-lbl">Öğrenci</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">%@v2Group.AvgProgressPercent</div>
+                            <div class="mini-kpi-lbl">Ort. Başarı</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2Group.AvgCompletedTasks / @Model.TotalTasks</div>
+                            <div class="mini-kpi-lbl">Ort. Görev</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2Group.AvgTimeSeconds sn</div>
+                            <div class="mini-kpi-lbl">Görev Süresi</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@v2Group.AvgVideoWatchSeconds sn</div>
+                            <div class="mini-kpi-lbl">Video Süresi</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-kpi">
+                            <div class="mini-kpi-val">@Math.Round(v2Group.AvgSyntaxErrors + v2Group.AvgLogicErrors, 1)</div>
+                            <div class="mini-kpi-lbl">Ort. Hata</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills gap-2 mb-3" id="adminVersionTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold" id="tab-v1-btn" data-bs-toggle="pill" data-bs-target="#tab-v1" type="button" role="tab" aria-controls="tab-v1" aria-selected="true">
+                Versiyon 1 (@v1Students.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-v2-btn" data-bs-toggle="pill" data-bs-target="#tab-v2" type="button" role="tab" aria-controls="tab-v2" aria-selected="false">
+                Versiyon 2 (@v2Students.Count)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold" id="tab-tasks-btn" data-bs-toggle="pill" data-bs-target="#tab-tasks" type="button" role="tab" aria-controls="tab-tasks" aria-selected="false">
+                Görev Özeti (@Model.TotalTasks)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-v1" role="tabpanel" aria-labelledby="tab-v1-btn">
+            <div class="teacher-card p-4">
+                <h2 class="h6 fw-bold mb-3">Versiyon 1 Öğrencileri (Parçalı Özet Video)</h2>
+                @if (!v1Students.Any())
+                {
+                    <div class="text-center text-muted py-4 small">Henüz Versiyon 1'e katılan öğrenci yok.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Öğrenci</th>
+                                    <th>Sınıf / Alan</th>
+                                    <th>İlerleme</th>
+                                    <th>Hata</th>
+                                    <th>Görev Süresi</th>
+                                    <th>Video (sn / Atla)</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in v1Students)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="live-dot @(s.IsOnlineNow ? "is-online" : "") me-1"></span>
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@s.GradeSection</span>
+                                            <span class="badge bg-light text-secondary border">@s.FieldArea</span>
+                                        </td>
+                                        <td class="fw-bold">@s.CompletedCount / @s.TotalTasks (%@s.ProgressPercent)</td>
+                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors)</td>
+                                        <td>@s.TotalTimeSeconds sn</td>
+                                        <td>@s.TotalVideoWatchSeconds sn / @s.TotalVideoSkips</td>
+                                        <td class="text-end text-nowrap">
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
+                                            <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sifirla" class="d-inline" data-confirm-message="Bu öğrencinin ilerlemesi sıfırlansın mı?">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold">↺</button>
+                                            </form>
+                                            <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sil" class="d-inline" data-confirm-message="Bu öğrenci kaydı kalıcı olarak silinsin mi?">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">✕</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-v2" role="tabpanel" aria-labelledby="tab-v2-btn">
+            <div class="teacher-card p-4">
+                <h2 class="h6 fw-bold mb-3">Versiyon 2 Öğrencileri (Tek Video)</h2>
+                @if (!v2Students.Any())
+                {
+                    <div class="text-center text-muted py-4 small">Henüz Versiyon 2'ye katılan öğrenci yok.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Öğrenci</th>
+                                    <th>Sınıf / Alan</th>
+                                    <th>İlerleme</th>
+                                    <th>Hata</th>
+                                    <th>Görev Süresi</th>
+                                    <th>Video (sn / Atla)</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in v2Students)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="live-dot @(s.IsOnlineNow ? "is-online" : "") me-1"></span>
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border">@s.GradeSection</span>
+                                            <span class="badge bg-light text-secondary border">@s.FieldArea</span>
+                                        </td>
+                                        <td class="fw-bold">@s.CompletedCount / @s.TotalTasks (%@s.ProgressPercent)</td>
+                                        <td>@(s.TotalSyntaxErrors + s.TotalLogicErrors)</td>
+                                        <td>@s.TotalTimeSeconds sn</td>
+                                        <td>@s.TotalVideoWatchSeconds sn / @s.TotalVideoSkips</td>
+                                        <td class="text-end text-nowrap">
+                                            <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
+                                            <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sifirla" class="d-inline" data-confirm-message="Bu öğrencinin ilerlemesi sıfırlansın mı?">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-warning fw-bold">↺</button>
+                                            </form>
+                                            <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sil" class="d-inline" data-confirm-message="Bu öğrenci kaydı kalıcı olarak silinsin mi?">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">✕</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-tasks" role="tabpanel" aria-labelledby="tab-tasks-btn">
+            <div class="teacher-card p-4">
+                <h2 class="h6 fw-bold mb-3">Görev Bazlı Tamamlama Özeti</h2>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle small mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Sınıf</th>
-                                <th>Öğrenci</th>
-                                <th>Ort. Görev</th>
-                                <th>Başarı %</th>
-                                <th title="Standart Sapma / Medyan">SD / Med</th>
-                                <th title="Görev 1–4 Öğrenme / Görev 5–6 Değerlendirme">Öğr / Değ</th>
-                                <th>Hata</th>
-                                <th>Süre</th>
+                                <th>#</th>
+                                <th>Görev</th>
+                                <th>Tamamlayan</th>
+                                <th>Tamamlama %</th>
+                                <th>Ort. Hata</th>
+                                <th>Ort. Görev Süresi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var g in Model.GradeGroups)
+                            @foreach (var t in Model.TaskMetrics)
                             {
                                 <tr>
-                                    <td class="fw-bold">@g.GroupName</td>
-                                    <td>@g.StudentCount</td>
-                                    <td>@g.AvgCompletedTasks / @Model.TotalTasks</td>
-                                    <td><span class="badge bg-primary">%@g.AvgProgressPercent</span></td>
-                                    <td class="text-nowrap">@g.StdDevProgressPercent / %@g.MedianProgressPercent</td>
-                                    <td class="text-nowrap">%@g.AvgLearningProgressPercent / %@g.AvgTransferProgressPercent</td>
-                                    <td>@Math.Round(g.AvgSyntaxErrors + g.AvgLogicErrors, 1)</td>
-                                    <td>@g.AvgTimeSeconds sn</td>
+                                    <td class="fw-bold">@t.TaskId</td>
+                                    <td class="fw-semibold">@t.Title</td>
+                                    <td>@t.CompletedStudents / @Model.Overall.StudentCount</td>
+                                    <td>%@t.CompletionRatePercent</td>
+                                    <td>@t.AvgErrors</td>
+                                    <td>@t.AvgTimeSeconds sn</td>
                                 </tr>
                             }
-                            <tr class="table-secondary fw-bold">
-                                <td>@Model.Overall.GroupName</td>
-                                <td>@Model.Overall.StudentCount</td>
-                                <td>@Model.Overall.AvgCompletedTasks / @Model.TotalTasks</td>
-                                <td>%@Model.Overall.AvgProgressPercent</td>
-                                <td class="text-nowrap">@Model.Overall.StdDevProgressPercent / %@Model.Overall.MedianProgressPercent</td>
-                                <td class="text-nowrap">%@Model.Overall.AvgLearningProgressPercent / %@Model.Overall.AvgTransferProgressPercent</td>
-                                <td>@Math.Round(Model.Overall.AvgSyntaxErrors + Model.Overall.AvgLogicErrors, 1)</td>
-                                <td>@Model.Overall.AvgTimeSeconds sn</td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
-
-        <div class="col-lg-6">
-            <div class="teacher-card p-4 h-100">
-                <h2 class="h5 fw-bold mb-3">🎯 Alan Grupları Karşılaştırması</h2>
-                <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle small mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Alan</th>
-                                <th>Öğrenci</th>
-                                <th>Ort. Görev</th>
-                                <th>Başarı %</th>
-                                <th title="Standart Sapma / Medyan">SD / Med</th>
-                                <th title="Görev 1–4 Öğrenme / Görev 5–6 Değerlendirme">Öğr / Değ</th>
-                                <th>Hata</th>
-                                <th>Süre</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var f in Model.FieldGroups)
-                            {
-                                <tr>
-                                    <td class="fw-bold">@f.GroupName</td>
-                                    <td>@f.StudentCount</td>
-                                    <td>@f.AvgCompletedTasks / @Model.TotalTasks</td>
-                                    <td><span class="badge bg-success">%@f.AvgProgressPercent</span></td>
-                                    <td class="text-nowrap">@f.StdDevProgressPercent / %@f.MedianProgressPercent</td>
-                                    <td class="text-nowrap">%@f.AvgLearningProgressPercent / %@f.AvgTransferProgressPercent</td>
-                                    <td>@Math.Round(f.AvgSyntaxErrors + f.AvgLogicErrors, 1)</td>
-                                    <td>@f.AvgTimeSeconds sn</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="teacher-card p-4 mb-4">
-        <h2 class="h5 fw-bold mb-3">📊 @Model.TotalTasks Görev Zorluk ve Performans Analizi</h2>
-        <div class="table-responsive">
-            <table class="table table-sm table-hover align-middle small mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>#</th>
-                        <th>Görev</th>
-                        <th>Konu</th>
-                        <th>Tamamlayan</th>
-                        <th>Tamamlama %</th>
-                        <th>Ort. Deneme</th>
-                        <th>Ort. Hata</th>
-                        <th>Ort. İpucu</th>
-                        <th>Ort. Süre</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var t in Model.TaskMetrics)
-                    {
-                        <tr>
-                            <td class="fw-bold">@t.TaskId</td>
-                            <td class="fw-semibold">@t.Title</td>
-                            <td><span class="badge bg-light text-dark border">@t.Concept</span></td>
-                            <td>@t.CompletedStudents / @Model.Overall.StudentCount</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="chart-bar-track chart-bar-min flex-grow-1">
-                                        <div class="chart-bar-fill bg-primary" style="width: @(t.CompletionRatePercent.ToString(System.Globalization.CultureInfo.InvariantCulture))%;"></div>
-                                    </div>
-                                    <span class="fw-bold">%@t.CompletionRatePercent</span>
-                                </div>
-                            </td>
-                            <td>@t.AvgAttempts</td>
-                            <td>@t.AvgErrors</td>
-                            <td>@t.AvgHints</td>
-                            <td>@t.AvgTimeSeconds sn</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="teacher-card p-4 mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <h2 class="h5 fw-bold mb-0">👩‍🎓 Öğrenci Kıyaslama Tablosu (<span id="studentVisibleCount">@Model.Students.Count</span> / @Model.Students.Count)</h2>
-            <div class="small text-muted">
-                <span class="hm-legend-dot hm-done"></span>Tamamladı
-                <span class="hm-legend-dot hm-trying ms-2"></span>Deniyor
-                <span class="hm-legend-dot hm-struggling ms-2"></span>Zorlanıyor
-                <span class="hm-legend-dot hm-none ms-2"></span>Başlamadı
-            </div>
-        </div>
-        @if (Model.Students.Any())
-        {
-            <div class="row g-2 mb-3" id="adminStudentFilterBar">
-                <div class="col-12 col-md-5">
-                    <input type="search" id="studentSearchInput" class="form-control form-control-sm" placeholder="Öğrenci adı ara..." aria-label="Öğrenci adı ara" />
-                </div>
-                <div class="col-6 col-md-3">
-                    <select id="studentGradeFilter" class="form-select form-select-sm" aria-label="Sınıf filtresi">
-                        <option value="">Tüm Sınıflar</option>
-                        @foreach (var g in Model.GradeGroups.Where(x => x.StudentCount > 0))
-                        {
-                            <option value="@g.GroupName">@g.GroupName (@g.StudentCount)</option>
-                        }
-                    </select>
-                </div>
-                <div class="col-6 col-md-4">
-                    <select id="studentFieldFilter" class="form-select form-select-sm" aria-label="Alan filtresi">
-                        <option value="">Tüm Alanlar</option>
-                        @foreach (var f in Model.FieldGroups.Where(x => x.StudentCount > 0))
-                        {
-                            <option value="@f.GroupName">@f.GroupName (@f.StudentCount)</option>
-                        }
-                    </select>
-                </div>
-            </div>
-        }
-        @if (!Model.Students.Any())
-        {
-            <div class="text-center text-muted py-4 small">
-                Henüz teste katılan öğrenci yok. Öğrenciler <a href="/Katil">/Katil</a> adresinden kodsuz giriş yapabilir.
-            </div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle small mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Öğrenci</th>
-                            <th>Sınıf / Alan</th>
-                            <th>Kendisi</th>
-                            <th>Kendi Sınıfına Göre</th>
-                            <th>Tüm Gruba Göre</th>
-                            <th>@Model.TotalTasks Görev Isı Haritası</th>
-                            <th>Deneme / Hata / İpucu</th>
-                            <th>Süre</th>
-                            <th class="text-end">İşlem</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var s in Model.Students)
-                        {
-                            <tr data-student-row data-student-name="@s.FullName.ToLower(System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))" data-student-grade="@s.GradeSection" data-student-field="@s.FieldArea">
-                                <td>
-                                    <span class="live-dot @(s.IsOnlineNow ? "is-online" : "") me-1"></span>
-                                    <a href="/Admin/Ogrenci/@s.StudentId" class="fw-bold text-decoration-none">@s.FullName</a>
-                                </td>
-                                <td>
-                                    <span class="badge @(s.ExperimentVersion == "V2" ? "bg-info text-dark" : "bg-primary") me-1">@s.ExperimentVersion</span>
-                                    <span class="badge bg-light text-dark border">@s.GradeSection</span>
-                                    <span class="badge bg-light text-secondary border">@s.FieldArea</span>
-                                </td>
-                                <td class="fw-bold">@s.CompletedCount / @s.TotalTasks (%@s.ProgressPercent)</td>
-                                <td>
-                                    <span class="badge @(s.DeltaVsGradePercent >= 0 ? "bg-success" : "bg-danger")">
-                                        @(s.DeltaVsGradePercent >= 0 ? "+" : "")@s.DeltaVsGradePercent%
-                                    </span>
-                                    <div class="text-muted stat-micro-note">Ort: %@s.GradeGroupAvgPercent</div>
-                                </td>
-                                <td>
-                                    <span class="badge @(s.DeltaVsOverallPercent >= 0 ? "bg-success" : "bg-danger")">
-                                        @(s.DeltaVsOverallPercent >= 0 ? "+" : "")@s.DeltaVsOverallPercent%
-                                    </span>
-                                    <div class="text-muted stat-micro-note">Ort: %@s.OverallAvgPercent</div>
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-1">
-                                        @for (int tid = 1; tid <= Model.TotalTasks; tid++)
-                                        {
-                                            var st = s.TaskStatusMap.TryGetValue(tid, out var code) ? code : "none";
-                                            <span class="hm-cell hm-@st d-inline-block" title="Görev @tid: @st"></span>
-                                        }
-                                    </div>
-                                </td>
-                                <td>@s.TotalAttempts / @(s.TotalSyntaxErrors + s.TotalLogicErrors) / @s.TotalHints</td>
-                                <td>@s.TotalTimeSeconds sn</td>
-                                <td class="text-end text-nowrap">
-                                    <a href="/Admin/Ogrenci/@s.StudentId" class="btn btn-sm btn-outline-primary fw-bold">Detay</a>
-                                    <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sifirla" class="d-inline" data-confirm-message="Bu öğrencinin ilerlemesi sıfırlansın mı?">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-warning fw-bold">↺</button>
-                                    </form>
-                                    <form method="post" action="/Admin/Ogrenci/@s.StudentId/Sil" class="d-inline" data-confirm-message="Bu öğrenci kaydı kalıcı olarak silinsin mi?">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" class="btn btn-sm btn-outline-danger fw-bold">✕</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        }
     </div>
 </div>
 @section Scripts {
