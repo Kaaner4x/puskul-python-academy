@@ -1,11 +1,7 @@
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnv
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
-    bool isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
     bool isAcademy = string.Equals(currentController, "Academy", StringComparison.OrdinalIgnoreCase);
-    bool isJoin = string.Equals(currentController, "StudentJoin", StringComparison.OrdinalIgnoreCase);
     bool isDevMode = HostEnv.IsDevelopment();
     var rawTitle = ViewData["Title"]?.ToString() ?? "Püskül";
     var pageTitle = rawTitle.Contains("Püskül", StringComparison.OrdinalIgnoreCase) ? rawTitle : $"{rawTitle} - Püskül";
@@ -73,12 +69,6 @@
 
                     <div class="collapse navbar-collapse" id="ritmikNav">
                         <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
-                            <li class="nav-item">
-                                <a class="nav-pill-link @(isHome ? "active" : "")" href="/" aria-current="@(isHome ? "page" : null)">🏠 Ana Sayfa</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-pill-link @(isJoin ? "active" : "")" href="/Katil" aria-current="@(isJoin ? "page" : null)">🚀 Teste Katıl</a>
-                            </li>
                             <li class="nav-item">
                                 <a class="nav-pill-link @(isAcademy ? "active" : "")" href="/Akademi" aria-current="@(isAcademy ? "page" : null)">🐍 Görevler</a>
                             </li>

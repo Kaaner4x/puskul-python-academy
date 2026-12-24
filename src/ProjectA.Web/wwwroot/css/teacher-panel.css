@@ -69,6 +69,90 @@
   color: #6A3A9A;
 }
 
+/* ÖĞRENCİ KATILIM KARTI (SADE, RENKLİ & KAYDIRMASIZ) */
+.join-page-stage {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.join-card-colorful {
+  position: relative;
+  overflow: hidden;
+  border-color: #6A3A9A;
+  box-shadow: 0 4px 0 #6A3A9A;
+  padding: 2.75rem 2.25rem 2.5rem;
+  min-height: min(620px, calc(100vh - 170px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.join-rainbow-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 2;
+  background: linear-gradient(90deg, #6A3A9A 0% 25%, #0D9488 25% 50%, #F59E0B 50% 75%, #EC4899 75% 100%);
+}
+
+.join-bg-watermark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.join-bg-watermark-img {
+  width: 92%;
+  max-width: 390px;
+  height: auto;
+  opacity: 0.085;
+  object-fit: contain;
+  user-select: none;
+}
+
+.join-card-content {
+  position: relative;
+  z-index: 1;
+}
+
+.join-title {
+  color: #4C1D95;
+  letter-spacing: -0.02em;
+}
+
+.join-tagline {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.join-highlight {
+  color: #0F766E;
+  background: #CCFBF1;
+  padding: 0.08rem 0.42rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.join-card-content .form-control,
+.join-card-content .form-select {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 575.98px) {
+  .join-card-colorful {
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+}
+
 /* QR MODAL */
 .qr-modal-overlay {
   position: fixed;

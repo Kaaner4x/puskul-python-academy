@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Püskül — Python Akademi",
-  "short_name": "Püskül Python",
+  "name": "Püskül",
+  "short_name": "Püskül",
   "description": "7-14 yaş için sürükle-bırak Python (if, for, if+for) kodlama platformu.",
   "start_url": "/",
   "scope": "/",

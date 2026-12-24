@@ -1,41 +1,45 @@
 @{
-    ViewData["Title"] = "Admin Girişi - Püskül";
+    ViewData["Title"] = "Yönetici Paneli - Püskül";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/teacher-panel.css" asp-append-version="true" />
 }
 
-<div class="container py-5">
-    <div class="auth-card mx-auto">
-        <div class="text-center mb-4">
-            <div class="auth-icon-badge mx-auto mb-3">🔐</div>
-            <h1 class="h3 fw-bold mb-1">Admin Girişi</h1>
-            <p class="text-muted small mb-0">5–8. Sınıf İstatistik ve Kıyaslama Paneli</p>
+<div class="join-page-stage flex-grow-1 d-flex align-items-center justify-content-center px-3 py-3">
+    <div class="auth-card join-card-colorful w-100">
+        <div class="join-bg-watermark" aria-hidden="true">
+            <img src="~/img/firca-yuz.svg" alt="" class="join-bg-watermark-img" />
         </div>
+        <div class="join-rainbow-bar" aria-hidden="true"></div>
+        <div class="join-card-content">
+            <div class="text-center mb-4">
+                <h1 class="h2 fw-bold mb-2 join-title">Yönetici Paneli</h1>
+                <p class="join-tagline mb-0">Devam etmek için giriş yapın.</p>
+            </div>
 
-        @if (ViewData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
-        {
-            <div class="alert alert-danger py-2 small fw-semibold" role="alert">@err</div>
-        }
+            @if (ViewData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
+            {
+                <div class="alert alert-danger py-2 small fw-semibold mb-3" role="alert">@err</div>
+            }
 
-        <form method="post" action="/Admin/Giris">
-            @Html.AntiForgeryToken()
-            <div class="visually-hidden" aria-hidden="true">
-                <label for="adminWebsiteTrap">Web Sitesi</label>
-                <input id="adminWebsiteTrap" name="website" type="text" tabindex="-1" autocomplete="off" />
-            </div>
-            <div class="mb-3">
-                <label for="adminUsernameInput" class="form-label fw-bold small">Kullanıcı Adı</label>
-                <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required autocomplete="username"
-                       class="form-control form-control-lg" placeholder="admin" />
-            </div>
-            <div class="mb-4">
-                <label for="adminPasswordInput" class="form-label fw-bold small">Şifre</label>
-                <input id="adminPasswordInput" name="password" type="password" required minlength="6" autocomplete="current-password"
-                       class="form-control form-control-lg" placeholder="••••••" />
-            </div>
-            <button type="submit" class="btn-fun btn-primary-fun w-100 py-3 fs-6">Giriş Yap</button>
-            <p class="text-muted text-center small mt-3 mb-0">Hızlı tek adımlı giriş • 5 hatalı denemede geçici kilitleme aktiftir.</p>
-        </form>
+            <form method="post" action="/Admin/Giris">
+                @Html.AntiForgeryToken()
+                <div class="visually-hidden" aria-hidden="true">
+                    <label for="adminWebsiteTrap">Web Sitesi</label>
+                    <input id="adminWebsiteTrap" name="website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+                <div class="mb-3">
+                    <label for="adminUsernameInput" class="form-label fw-bold small mb-2">Kullanıcı Adı</label>
+                    <input id="adminUsernameInput" name="username" type="text" value="@(ViewData["Username"] ?? "")" required autocomplete="username"
+                           class="form-control form-control-lg" placeholder="admin" />
+                </div>
+                <div class="mb-4">
+                    <label for="adminPasswordInput" class="form-label fw-bold small mb-2">Şifre</label>
+                    <input id="adminPasswordInput" name="password" type="password" required minlength="6" autocomplete="current-password"
+                           class="form-control form-control-lg" placeholder="••••••" />
+                </div>
+                <button type="submit" class="btn-fun btn-primary-fun w-100 py-3 fs-5">Giriş Yap</button>
+            </form>
+        </div>
     </div>
 </div>

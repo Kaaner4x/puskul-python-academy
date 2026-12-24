@@ -1,6 +1,6 @@
 @using ProjectA.Services.DTOs
 @{
-    ViewData["Title"] = "Teste Başla - Püskül";
+    ViewData["Title"] = "Aramıza Katıl - Püskül";
     var activeStudent = ViewData["ActiveStudent"] as StudentJoinResultDto;
     var selectedGrade = ViewData["GradeSection"] as string ?? string.Empty;
     var selectedField = ViewData["FieldArea"] as string ?? string.Empty;
@@ -21,19 +21,23 @@
     <link rel="stylesheet" href="~/css/teacher-panel.css" asp-append-version="true" />
 }
 
-<div class="container py-5">
-    <div class="auth-card mx-auto">
-        <div class="text-center mb-4">
-            <div class="auth-icon-badge mx-auto mb-3">🚀</div>
-            <h1 class="h3 fw-bold mb-2">Teste Başla</h1>
-            <p class="small fw-semibold text-indigo mb-0">
-                Püskül'ü bayrağa ulaştır!
-            </p>
+<div class="join-page-stage flex-grow-1 d-flex align-items-center justify-content-center px-3 py-3">
+    <div class="auth-card join-card-colorful w-100">
+        <div class="join-bg-watermark" aria-hidden="true">
+            <img src="~/img/firca-yuz.svg" alt="" class="join-bg-watermark-img" />
         </div>
+        <div class="join-rainbow-bar" aria-hidden="true"></div>
+        <div class="join-card-content">
+            <div class="text-center mb-4">
+                <h1 class="h2 fw-bold mb-2 join-title">Püskül</h1>
+                <p class="join-tagline mb-0">
+                    Kodu oku, doğru yolu tahmin et, <span class="join-highlight">Püskül'ü bayrağa ulaştır!</span>
+                </p>
+            </div>
 
         @if (activeStudent != null)
         {
-            <div class="alert alert-info mb-4">
+            <div class="alert alert-info py-2 px-3 mb-4">
                 <div class="fw-bold mb-1">👋 Hoş geldin, @activeStudent.FullName!</div>
                 <div class="small mb-2">
                     <strong>@activeStudent.GradeSection</strong> • <strong>@activeStudent.FieldArea</strong> — <strong>@activeStudent.CompletedTaskIds.Count / 10</strong> görev tamamlandı.
@@ -50,19 +54,19 @@
 
         @if (ViewData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
         {
-            <div class="alert alert-danger py-2 small fw-semibold" role="alert">@err</div>
+            <div class="alert alert-danger py-2 small fw-semibold mb-3" role="alert">@err</div>
         }
 
         <form method="post" action="/Katil">
             @Html.AntiForgeryToken()
             <div class="mb-3">
-                <label for="studentNameInput" class="form-label fw-bold small">Ad Soyad <span class="text-muted fw-normal">(İsteğe bağlı)</span></label>
+                <label for="studentNameInput" class="form-label fw-bold small mb-2">Ad Soyad <span class="text-muted fw-normal">(İsteğe bağlı)</span></label>
                 <input id="studentNameInput" name="fullName" type="text" value="@(ViewData["FullName"] ?? "")" maxlength="40"
                        class="form-control form-control-lg" placeholder="Örn. Zeynep Kaya (boş bırakabilirsin)" autocomplete="name" />
             </div>
 
             <div class="mb-3">
-                <label for="gradeInput" class="form-label fw-bold small">Sınıfın</label>
+                <label for="gradeInput" class="form-label fw-bold small mb-2">Sınıfın</label>
                 <select id="gradeInput" name="gradeSection" required class="form-select form-select-lg" data-custom-target="customGradeWrap">
                     <option value="" disabled selected="@(string.IsNullOrEmpty(selectedGrade))">Sınıf seç...</option>
                     @for (int g = 5; g <= 8; g++)
@@ -79,7 +83,7 @@
             </div>
 
             <div class="mb-4">
-                <label for="fieldInput" class="form-label fw-bold small">Alan</label>
+                <label for="fieldInput" class="form-label fw-bold small mb-2">Alan</label>
                 <select id="fieldInput" name="fieldArea" required class="form-select form-select-lg" data-custom-target="customFieldWrap">
                     <option value="" disabled selected="@(string.IsNullOrEmpty(selectedField))">Alan seç...</option>
                     @foreach (var field in fieldOptions)
@@ -94,8 +98,9 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn-fun btn-primary-fun w-100 py-3 fs-6">🚀 Başla</button>
+            <button type="submit" class="btn-fun btn-primary-fun w-100 py-3 fs-5">🚀 Başla</button>
         </form>
+        </div>
     </div>
 </div>
 @section Scripts {
