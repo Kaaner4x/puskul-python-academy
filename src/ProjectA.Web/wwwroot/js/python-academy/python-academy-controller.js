@@ -96,8 +96,10 @@
 
         _bindPredictMode() {
             if (this.mode === 'predict' && typeof this.world.enablePredictMode === 'function') {
-                this.world.enablePredictMode((sel) => {
-                    this._updateStatus(`Tahminin: ${sel.label} — Şimdi ▶ Kontrol Et butonuna bas!`, 'info');
+                this.world.enablePredictMode(() => {
+                    if (this._isRunning || this.isCompleted) return;
+                    this._showInitialStatus();
+                    this._activeRunPromise = this.runProgram();
                 });
             }
         }
@@ -136,8 +138,8 @@
             }
             if (this.mode === 'predict') {
                 if (this.workspaceRoot) this.workspaceRoot.classList.add('is-predict-mode');
-                if (this.runBtn) this.runBtn.textContent = '🔮 Kontrol Et';
-                if (this.drawerRunBtn) this.drawerRunBtn.textContent = '🔮 Kontrol Et';
+                if (this.runBtn) this.runBtn.classList.add('d-none');
+                if (this.drawerRunBtn) this.drawerRunBtn.classList.add('d-none');
                 if (this.undoBtn) this.undoBtn.classList.add('d-none');
                 if (this.clearBtn) this.clearBtn.classList.add('d-none');
                 const bankWrap = document.querySelector('.py-bank-wrap');

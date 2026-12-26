@@ -82,6 +82,7 @@
                 : (stage && stage.expectedStep !== undefined ? stage.expectedStep : (v.goalStep !== undefined ? v.goalStep : null));
             this.stars = new Set(Array.isArray(v.stars) ? v.stars : []);
             this.choiceLabels = (v.choiceLabels && typeof v.choiceLabels === 'object') ? v.choiceLabels : null;
+            this.noMoveBranch = v.noMoveBranch || null;
 
             this.step = 0;
             this.chosenBranch = null;
@@ -229,8 +230,9 @@
         }
 
         matchesPrediction(pred) {
+            const effectiveBranch = this.chosenBranch ?? this.noMoveBranch;
             return !!pred
-                && this.chosenBranch === pred.branch
+                && effectiveBranch === pred.branch
                 && (this.expectedStep == null || this.step === this.expectedStep)
                 && this.collectedStars.size >= this.stars.size;
         }

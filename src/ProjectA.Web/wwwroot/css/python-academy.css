@@ -639,6 +639,10 @@
   justify-content: center;
 }
 
+.py-academy-shell.is-predict-mode .py-stage-actions {
+  display: none !important;
+}
+
 .py-stage-actions .btn,
 .py-stage-actions .btn-fun {
   min-height: 48px;
@@ -880,7 +884,7 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     gap: 0.5rem;
-    padding: 0.45rem 0.55rem calc(74px + env(safe-area-inset-bottom, 0px));
+    padding: 0.45rem 0.55rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .py-academy-shell.is-predict-mode .py-drawer-backdrop,

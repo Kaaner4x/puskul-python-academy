@@ -144,7 +144,7 @@ public sealed class AcademyAndStudentHttpIntegrationTests
         Assert.Contains("data-video-auto-open=\"true\"", v2Html);
         Assert.Contains("data-video-kind=\"youtube\"", v2Html);
         Assert.Contains("id=\"lessonVideoIframe\"", v2Html);
-        Assert.Contains("https://www.youtube-nocookie.com/embed/Ozq-RXjBhoA?rel=0", v2Html);
+        Assert.Contains("https://www.youtube-nocookie.com/embed/fJAUM5YB4dA?rel=0", v2Html);
         Assert.DoesNotContain("pyGuideReplayBtn", v2Html);
         Assert.DoesNotContain("İpucu Turu", v2Html);
     }

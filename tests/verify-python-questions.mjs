@@ -867,16 +867,17 @@ async function main() {
             const expected = PYTHON_CH1_LEVELS[taskId].stages[0].expectedBranch;
             const wrong = PYTHON_CH1_LEVELS[taskId].stages[0].variant.branches.find((b) => b !== expected);
 
-            // Wrong answer must reset Püskül back to the starting point on the map
+            // Wrong answer auto-checks on click and must reset Püskül back to the starting point on the map
             ctrl.world.selectPrediction(wrong);
-            await ctrl.runProgram();
+            await ctrl._activeRunPromise;
             assert.equal(ctrl.isCompleted, false, `Task ${taskId} wrong answer must not complete task`);
             assert.equal(ctrl.world.step, 0, `Task ${taskId} wrong answer must reset Püskül step to 0`);
             assert.equal(ctrl.world.chosenBranch, null, `Task ${taskId} wrong answer must return Püskül to start junction`);
             assert.equal(ctrl.world.getPrediction(), null, `Task ${taskId} wrong answer must clear wrong prediction`);
 
+            // Correct answer auto-checks on click without needing Kontrol Et button
             ctrl.world.selectPrediction(expected);
-            await ctrl.runProgram();
+            await ctrl._activeRunPromise;
 
             assert.equal(ctrl.isCompleted, true, `Task ${taskId} must mark ctrl.isCompleted === true`);
             assert.equal(byId.celebrationModal.style.display, 'flex', `Task ${taskId} must open #celebrationModal`);

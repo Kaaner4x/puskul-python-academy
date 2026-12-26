@@ -30,8 +30,8 @@
                         expectedStep: 0,
                         stars: [],
                         choiceLabels: {
-                            left: { icon: '✅', label: 'Doğru (Çalışır)' },
-                            right: { icon: '❌', label: 'Yanlış (Çalışmaz)' }
+                            left: { icon: '✅', label: 'Doğru' },
+                            right: { icon: '❌', label: 'Yanlış' }
                         }
                     },
                     expectedBranch: 'left',
