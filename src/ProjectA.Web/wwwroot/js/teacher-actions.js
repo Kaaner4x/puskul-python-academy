@@ -67,13 +67,33 @@
             const rows = Array.from(document.querySelectorAll(`tr[data-table-group="${group}"]`));
             if (rows.length === 0) return;
 
-            input.addEventListener('input', () => {
+            const versionSelect = document.querySelector(`select[data-table-version="${group}"]`);
+            const gradeSelect = document.querySelector(`select[data-table-grade="${group}"]`);
+
+            const applyGroupFilter = () => {
                 const q = input.value.trim().toLocaleLowerCase('tr-TR');
+                const ver = versionSelect ? versionSelect.value : '';
+                const gr = gradeSelect ? gradeSelect.value : '';
+
                 rows.forEach((row) => {
                     const haystack = (row.getAttribute('data-search-text') || '').toLocaleLowerCase('tr-TR');
-                    row.classList.toggle('d-none', Boolean(q) && !haystack.includes(q));
+                    const rowVer = row.getAttribute('data-student-version') || '';
+                    const rowGrade = row.getAttribute('data-student-grade') || '';
+                    const matchQ = !q || haystack.includes(q);
+                    const matchV = !ver || rowVer === ver;
+                    const matchG = !gr || rowGrade === gr;
+                    row.classList.toggle('d-none', !(matchQ && matchV && matchG));
                 });
-            });
+            };
+
+            input.addEventListener('input', applyGroupFilter);
+            if (versionSelect) versionSelect.addEventListener('change', applyGroupFilter);
+            if (gradeSelect) gradeSelect.addEventListener('change', applyGroupFilter);
         });
+        if (typeof window !== 'undefined' && window.bootstrap && typeof window.bootstrap.Tooltip === 'function') {
+            document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => {
+                new window.bootstrap.Tooltip(el, { trigger: 'hover focus click' });
+            });
+        }
     });
 })();

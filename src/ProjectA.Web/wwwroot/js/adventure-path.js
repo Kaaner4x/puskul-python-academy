@@ -130,12 +130,6 @@ class AdventurePathUI {
             const isCompleted = store
                 ? store.isTaskCompleted(taskId)
                 : false;
-            const clientUnlocked = store
-                ? store.isTaskUnlocked(taskId)
-                : (taskId === 1);
-            const isUnlocked = hasServerLock
-                ? (taskId <= serverMaxUnlockedAttr)
-                : clientUnlocked;
 
             chapterTotals.set(chId, (chapterTotals.get(chId) || 0) + 1);
             if (isCompleted) {
@@ -143,11 +137,10 @@ class AdventurePathUI {
             }
 
             const card = document.getElementById(`taskCard-${taskId}`);
-            const lockBadge = document.getElementById(`lockBadge-${taskId}`);
             const starBadge = document.getElementById(`starBadge-${taskId}`);
             const indicator = document.getElementById(`puskulIndicator-${taskId}`);
 
-            node.classList.remove('is-completed', 'is-unlocked', 'is-locked', 'is-active');
+            node.classList.remove('is-completed', 'is-unlocked', 'is-active');
             if (starBadge) starBadge.style.display = 'none';
             if (indicator) indicator.style.display = 'none';
             if (card) {
@@ -157,27 +150,9 @@ class AdventurePathUI {
 
             if (isCompleted) {
                 node.classList.add('is-completed');
-                if (lockBadge) lockBadge.style.display = 'none';
                 if (starBadge) starBadge.style.display = 'flex';
-            } else if (isUnlocked) {
-                node.classList.add('is-unlocked');
-                if (lockBadge) lockBadge.style.display = 'none';
             } else {
-                node.classList.add('is-locked');
-                if (lockBadge) lockBadge.style.display = 'flex';
-                if (card) {
-                    card.setAttribute('tabindex', '-1');
-                    card.setAttribute('aria-disabled', 'true');
-                    if (!card.dataset.lockListenerBound) {
-                        card.dataset.lockListenerBound = '1';
-                        card.addEventListener('click', (e) => {
-                            if (node.classList.contains('is-locked')) {
-                                e.preventDefault();
-                                this.triggerLockedFeedback(node);
-                            }
-                        });
-                    }
-                }
+                node.classList.add('is-unlocked');
             }
 
             if (taskId === activeTaskId) {
@@ -566,14 +541,10 @@ class AdventurePathUI {
         const store = this.progressStore;
 
         this.chapterGates.forEach((gate) => {
-            const chapterNum = parseInt(gate.getAttribute('data-gate-chapter'), 10);
-            const firstTask = firstTaskByChapter[chapterNum] || 1;
-            const isUnlocked = !store || store.isTaskUnlocked(firstTask);
-            gate.classList.toggle('is-gate-unlocked', isUnlocked);
-
+            gate.classList.add('is-gate-unlocked');
             const pill = gate.querySelector('.panorama-gate-state');
             if (pill) {
-                pill.textContent = isUnlocked ? '🔓' : '🔒';
+                pill.textContent = '';
             }
         });
     }

@@ -53,38 +53,7 @@ public class AcademyController : Controller
     [HttpGet("/Academy/Certificate")]
     public IActionResult Certificate()
     {
-        int totalTasks = _curriculumService.GetTotalTaskCount();
-        bool isAdmin = User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin");
-        bool hasCompletedAll = isAdmin;
-        string studentName = "Kod Kaşifi";
-        string gradeSection = string.Empty;
-
-        int? activeStudentId = _cookieAccessor?.ReadSignedStudentId(Request);
-        if (activeStudentId.HasValue && _studentService != null)
-        {
-            var state = _studentService.GetStudentState(activeStudentId.Value);
-            if (state != null)
-            {
-                if (!string.IsNullOrWhiteSpace(state.FullName)) studentName = state.FullName;
-                gradeSection = state.GradeSection ?? string.Empty;
-                if (state.CompletedTaskIds.Count >= totalTasks) hasCompletedAll = true;
-            }
-        }
-        else if ((_cookieAccessor?.ReadSignedGuestMaxCompleted(Request) ?? 0) >= totalTasks)
-        {
-            hasCompletedAll = true;
-        }
-
-        if (!hasCompletedAll)
-        {
-            return RedirectToAction("Index");
-        }
-
-        ViewData["StudentName"] = studentName;
-        ViewData["GradeSection"] = gradeSection;
-        ViewData["TotalTaskCount"] = totalTasks;
-        ViewData["CompletedDate"] = DateTime.Now.ToString("dd.MM.yyyy");
-        return View();
+        return RedirectToAction("Index");
     }
 
     [HttpGet("/Akademi/Gorev/{slug}")]

@@ -200,26 +200,6 @@
             const retryBtn = document.getElementById('celebrationRetryBtn');
             if (retryBtn) retryBtn.addEventListener('click', () => window.location.reload());
 
-            const nextNavBtn = document.getElementById('pyNextNavBtn');
-            if (nextNavBtn && window.AcademyProgress) {
-                const nextId = parseInt(nextNavBtn.dataset.nextId || '0', 10);
-                const syncNext = () => {
-                    if (!nextId) return;
-                    const unlocked = window.AcademyProgress.isTaskUnlocked(nextId);
-                    nextNavBtn.classList.toggle('is-nav-locked', !unlocked);
-                    nextNavBtn.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
-                    nextNavBtn.title = unlocked ? 'Sonraki Göreve Geç' : 'Önce bu görevi tamamla!';
-                };
-                syncNext();
-                nextNavBtn.addEventListener('click', (e) => {
-                    if (nextId && !window.AcademyProgress.isTaskUnlocked(nextId)) {
-                        e.preventDefault();
-                        if (window.RhythmMixer) window.RhythmMixer.playErrorSoft();
-                    }
-                });
-                this._syncNextNav = syncNext;
-            }
-
             this._onKeyDown = (e) => {
                 if (window.PythonAcademyUI) window.PythonAcademyUI.handleKeyDown(this, e);
             };
